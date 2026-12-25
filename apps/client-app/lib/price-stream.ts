@@ -6,6 +6,7 @@
 // LIFETIME_MS so the browser reconnects and the session is checked again.
 import 'server-only';
 import { market } from './market';
+import { tickEngines } from './engines';
 import { PriceHub } from './price-hub';
 
 export const TICK_MS = 250;
@@ -17,6 +18,6 @@ export const DOWN = JSON.stringify({ status: 'down', tradingPaused: true, quotes
 
 const g = globalThis as typeof globalThis & { __helogenPriceHub5?: PriceHub };
 export const priceHub = (): PriceHub => (g.__helogenPriceHub5 ??= new PriceHub({
-  read: async () => JSON.stringify(await (await market()).feed.snapshot()),
+  read: async () => { tickEngines(); return JSON.stringify(await (await market()).feed.snapshot()); },
   fallback: DOWN, tickMs: TICK_MS, perUser: PER_USER, max: MAX_STREAMS,
 }));

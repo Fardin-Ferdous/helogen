@@ -50,3 +50,14 @@ test('RedisStore: many commands at once on a fresh store use one connection and 
     assert.ok(r.every((x) => x.allowed && x.remaining === 4), JSON.stringify(r));
   } finally { store.close(); f.server.close(); }
 });
+
+test('RedisStore: with tls on, a server that does not speak TLS is refused and the password is never sent', async () => {
+  let seen = '';
+  const server = createServer((s) => { s.on('data', (d) => { seen += d.toString('latin1'); s.end('+OK\r\n'); }); s.on('error', () => {}); });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  const store = new RedisStore({ host: 'localhost', port: (server.address() as { port: number }).port, password: 'top-secret', tls: true });
+  try {
+    await assert.rejects(store.get('k'));
+    assert.ok(!seen.includes('top-secret') && !seen.includes('AUTH'));
+  } finally { store.close(); server.close(); }
+});

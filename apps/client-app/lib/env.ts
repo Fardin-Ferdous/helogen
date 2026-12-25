@@ -5,6 +5,14 @@ export const env = loadEnv({
   ...baseSchema,
   WEB_ORIGIN: { kind: 'url', protocols: ['https:', 'http:'], default: 'http://localhost:3000' },
   DATABASE_URL: { kind: 'url', protocols: ['postgres:', 'postgresql:'], optional: true },
+  // Connections per server process. Serverless hosting runs several processes, so each one gets fewer.
+  DB_POOL_MAX: { kind: 'int', default: 20, min: 2, max: 50 },
+  // Hosting without background workers (Vercel): the trade, copy and growth engines run inside the site while
+  // somebody has live prices open, and once a day from /api/jobs/engines (needs CRON_SECRET). Off = scripts/*-worker.ts.
+  // Public demo: every page shows the demo notice (the usual announcement bar) before any staff announcement.
+  DEMO_SITE: { kind: 'bool', default: false },
+  INLINE_ENGINES: { kind: 'bool', default: false },
+  CRON_SECRET: { kind: 'secret', optional: true, minLength: 32 },
   REDIS_URL: { kind: 'url', protocols: ['redis:', 'rediss:'], optional: true },
   SESSION_SECRET: { kind: 'secret', optional: true },
   // Field encryption keys: "k1:<base64 32 bytes>,k2:<...>". New data uses FIELD_KEY_ID.

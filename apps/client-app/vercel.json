@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "cd ../.. && npm ci --include=dev",
+  "regions": ["sin1"],
+  "crons": [{ "path": "/api/jobs/engines", "schedule": "0 22 * * *" }]
+}

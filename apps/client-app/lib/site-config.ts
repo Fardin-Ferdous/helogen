@@ -7,6 +7,8 @@
 import { SiteConfigService, EMPTY_TRADER, type TraderConfig, designOutput, applyNav, activeBanners, homeSections, EMPTY_DESIGN, EMPTY_NAV, EMPTY_SETTINGS, EMPTY_BANNERS, type LiveSet, type DesignConfig, type NavConfig, type PlatformSettings, type BannersConfig, type NavCatalog } from '@helogen/content';
 import { CLIENT_NAV, type NavGroup } from '@helogen/ui';
 import { deps } from './deps';
+import { env } from './env';
+import { withDemoNotice } from './demo-notice';
 import { lookFlags } from './look';
 import { setTraderFeatures, onTraderRefresh } from './trader-overrides';
 
@@ -52,7 +54,7 @@ async function readView(): Promise<SiteView> {
 
 export const siteDesign = async () => designOutput((await siteView()).design);
 export const siteNav = async (groups: readonly NavGroup[] = CLIENT_NAV): Promise<NavGroup[]> => applyNav(groups, (await siteView()).nav);
-export const siteBanners = async () => activeBanners((await siteView()).banners, 'client');
+export const siteBanners = async () => withDemoNotice(activeBanners((await siteView()).banners, 'client'), env.DEMO_SITE);
 export const siteHome = async () => homeSections((await siteView()).settings);
 export const siteContact = async () => (await siteView()).settings.contact;
 export const siteTrader = async () => (await siteView()).trader;

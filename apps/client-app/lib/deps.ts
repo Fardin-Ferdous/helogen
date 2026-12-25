@@ -19,14 +19,13 @@ function parseFieldKeys(raw: string): Record<string, string> {
 
 function redisFromUrl(url: string): RedisStore {
   const u = new URL(url);
-  if (u.protocol === 'rediss:') throw new Error('rediss:// needs a TLS client; use a local TLS proxy or plain redis:// on a private network');
-  return new RedisStore({ host: u.hostname, port: Number(u.port || 6379), password: decodeURIComponent(u.password) || undefined, db: Number(u.pathname.slice(1) || 0) });
+  return new RedisStore({ host: u.hostname, port: Number(u.port || 6379), password: decodeURIComponent(u.password) || undefined, db: Number(u.pathname.slice(1) || 0), tls: u.protocol === 'rediss:' });
 }
 
 export interface Deps { query: Query | null; cipher: FieldCipher; store: CounterStore }
 
 async function build(): Promise<Deps> {
-  const query = env.DATABASE_URL ? await createPgQuery(env.DATABASE_URL) : null;
+  const query = env.DATABASE_URL ? await createPgQuery(env.DATABASE_URL, env.DB_POOL_MAX) : null;
   if (!query) console.warn('[deps] DATABASE_URL not set: using MEMORY storage. Everything vanishes on restart. Local development only.');
   const keys = env.FIELD_KEYS ? parseFieldKeys(env.FIELD_KEYS) : { k1: randomBytes(32).toString('base64') };
   return {

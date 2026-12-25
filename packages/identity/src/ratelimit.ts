@@ -3,6 +3,7 @@
  * an in-memory store is used for tests and single-process development.
  */
 import { createConnection, type Socket } from 'node:net';
+import { connect as tlsConnect } from 'node:tls';
 
 export interface CounterStore {
   /** Atomically add 1 to `key` (creating it with a TTL) and return the new count. */
@@ -93,7 +94,7 @@ export class RedisStore implements CounterStore {
   private buf = Buffer.alloc(0);
   private queue: { resolve: (r: Reply) => void; reject: (e: Error) => void }[] = [];
 
-  constructor(private readonly opts: { host: string; port: number; password?: string; db?: number; timeoutMs?: number }) {}
+  constructor(private readonly opts: { host: string; port: number; password?: string; db?: number; timeoutMs?: number; tls?: boolean }) {}
 
   private connecting: Promise<Socket> | null = null;
   /** One connection at a time: commands sent together before the first connect share it (they used to open one
@@ -103,13 +104,16 @@ export class RedisStore implements CounterStore {
     return (this.connecting ??= this.open().finally(() => { this.connecting = null; }));
   }
   private async open(): Promise<Socket> {
-    const sock = createConnection({ host: this.opts.host, port: this.opts.port });
+    // rediss://: the server's certificate and host name are always checked; there is no fall back to plain text.
+    const sock: Socket = this.opts.tls
+      ? tlsConnect({ host: this.opts.host, port: this.opts.port, servername: this.opts.host })
+      : createConnection({ host: this.opts.host, port: this.opts.port });
     sock.setTimeout(this.opts.timeoutMs ?? 2000, () => sock.destroy(new Error('Redis timeout')));
     sock.on('data', (d) => this.onData(typeof d === 'string' ? Buffer.from(d) : d));
     const fail = (e: Error) => { for (const q of this.queue.splice(0)) q.reject(e); };
     sock.on('error', fail);
     sock.on('close', () => fail(new Error('Redis connection closed')));
-    await new Promise<void>((res, rej) => { sock.once('connect', res); sock.once('error', rej); });
+    await new Promise<void>((res, rej) => { sock.once(this.opts.tls ? 'secureConnect' : 'connect', res); sock.once('error', rej); });
     this.sock = sock;
     if (this.opts.password) await this.send(sock, ['AUTH', this.opts.password]);
     if (this.opts.db) await this.send(sock, ['SELECT', String(this.opts.db)]);
