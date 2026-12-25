@@ -28,7 +28,7 @@ const pgEnv: Record<string, string> = process.env.DATABASE_URL ? { PG_TEST_URL: 
 const withPg = pgEnv.PG_TEST_URL ? ' (incl. PostgreSQL)' : ' (memory only; set DATABASE_URL to include PostgreSQL)';
 
 /* 1 */
-const acc = run('tsx', ['--test', 'test/repo.contract.test.ts', 'test/service.test.ts', 'test/feed.test.ts'], join(root, 'packages/accounts'), pgEnv);
+const acc = run('tsx', ['--test', '--test-reporter=tap', 'test/repo.contract.test.ts', 'test/service.test.ts', 'test/feed.test.ts'], join(root, 'packages/accounts'), pgEnv);
 checks.push({ name: `accounts + attack + feed tests pass${withPg}`, ok: acc.status === 0, detail: counts(acc.stdout) ?? acc.stderr.slice(0, 300) });
 
 /* 2 */
@@ -48,15 +48,21 @@ const prices = readFileSync(join(app, 'api/prices/route.ts'), 'utf8');
 checks.push({ name: `every accounts page and the prices API check the user (${pages.length} pages)`, ok: pages.length >= 3 && openPages.length === 0 && /currentUser\(\)/.test(prices) && /401/.test(prices), detail: openPages.map((f) => relative(root, f)).join(', ') });
 
 /* 4 */
-const markets = readFileSync(join(app, '(app)/accounts/markets.tsx'), 'utf8');
-const banners = ['stale', 'down', 'offline'].filter((v) => new RegExp(`view === '${v}' \\? <Banner`).test(markets));
-checks.push({ name: 'Markets panel shows a banner for stale, down and offline', ok: banners.length === 3, detail: `found: ${banners.join(', ')}` });
+// The live lists moved from the accounts page to Markets: the board and the trade list both show prices.
+const lists = ['board.tsx', 'trade-list.tsx'].map((f) => ({ f, s: readFileSync(join(app, '(app)/markets', f), 'utf8') }));
+const missingBanners = lists.flatMap(({ f, s }) => ['stale', 'down', 'offline'].filter((v) => !new RegExp(`banner === '${v}' \\? <Banner`).test(s)).map((v) => `${f}: ${v}`));
+checks.push({ name: 'Markets board and trade list show a banner for stale, down and offline', ok: missingBanners.length === 0, detail: missingBanners.join(', ') || undefined });
 
 /* 5 */
 const appFiles = walk(join(root, 'apps')).filter((f) => /\.(ts|tsx)$/.test(f));
 const balanceWriters = [...appFiles, ...walk(join(root, 'packages')).filter((f) => /\.(ts|tsx)$/.test(f) && !/[\\/]test[\\/]/.test(f))]
-  .filter((f) => /demo_balance_minor\s*=/.test(readFileSync(f, 'utf8')) && !f.endsWith(join('accounts', 'src', 'repo.ts')));
-checks.push({ name: 'demo balances change only in accounts storage code', ok: balanceWriters.length === 0, detail: balanceWriters.map((f) => relative(root, f)).join(', ') });
+  .filter((f) => /demo_balance_minor\s*=/.test(readFileSync(f, 'utf8')) && !f.endsWith(join('accounts', 'src', 'repo.ts')) && !f.endsWith(join('trading', 'src', 'repo.ts')));
+// Closing a demo trade books its result in the same statement: one place only, on a locked row, loss capped at the balance.
+const tradingRepo = readFileSync(join(root, 'packages/trading/src/repo.ts'), 'utf8');
+const closeDemo = tradingRepo.slice(tradingRepo.indexOf('async closeDemo('), tradingRepo.indexOf('/* ---------------- Swap'));
+const demoClose = [...tradingRepo.matchAll(/demo_balance_minor\s*=/g)].length === 1 && /SET demo_balance_minor = ta\.demo_balance_minor \+ pos\.profit_minor/.test(closeDemo)
+  && /FOR UPDATE OF ta/.test(closeDemo) && /greatest\(\$7::bigint, -acct\.b\)/.test(closeDemo);
+checks.push({ name: 'demo balances change only in accounts storage code and when a demo trade closes', ok: balanceWriters.length === 0 && demoClose, detail: balanceWriters.map((f) => relative(root, f)).join(', ') });
 
 /* 6 */
 const p2 = run('tsx', ['tests/phase-gates/phase-2-gate.ts'], root);

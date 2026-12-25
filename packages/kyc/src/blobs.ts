@@ -58,7 +58,7 @@ export function encryptFile(plain: Buffer, aad: string): { data: Buffer; key: Bu
 
 export function decryptFile(stored: Buffer, key: Buffer, aad: string): Buffer {
   if (stored.length < 32 || stored.toString('latin1', 0, 4) !== 'HKF1') throw new Error('Not an encrypted document');
-  const d = createDecipheriv('aes-256-gcm', key, stored.subarray(4, 16));
+  const d = createDecipheriv('aes-256-gcm', key, stored.subarray(4, 16), { authTagLength: 16 });
   d.setAAD(Buffer.from(aad));
   d.setAuthTag(stored.subarray(16, 32));
   return Buffer.concat([d.update(stored.subarray(32)), d.final()]);

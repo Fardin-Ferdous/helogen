@@ -28,11 +28,11 @@ const walk = (dir: string): string[] =>
 
 /* 1. tests */
 const pgEnv: Record<string, string> = process.env.DATABASE_URL ? { PG_TEST_URL: process.env.DATABASE_URL } : {};
-const id = run('tsx', ['--test', 'test/core.test.ts', 'test/repo.contract.test.ts', 'test/service.test.ts'], join(root, 'packages/identity'), pgEnv);
+const id = run('tsx', ['--test', '--test-reporter=tap', 'test/core.test.ts', 'test/repo.contract.test.ts', 'test/service.test.ts'], join(root, 'packages/identity'), pgEnv);
 const counts = id.stdout.match(/# (pass|fail) \d+/g)?.join(', ');
 checks.push({ name: `identity + attack tests pass${pgEnv.PG_TEST_URL ? ' (incl. PostgreSQL)' : ' (memory only; set DATABASE_URL to include PostgreSQL)'}`, ok: id.status === 0, detail: counts ?? id.stderr.slice(0, 300) });
 
-const ui = run('tsx', ['--test', 'test/i18n.test.ts', 'test/components.test.tsx'], join(root, 'packages/ui'));
+const ui = run('tsx', ['--test', '--test-reporter=tap', 'test/i18n.test.ts', 'test/components.test.tsx'], join(root, 'packages/ui'));
 checks.push({ name: 'UI tests pass (every string has Bangla, short words)', ok: ui.status === 0, detail: ui.stdout.match(/# (pass|fail) \d+/g)?.join(', ') });
 
 /* 2 + 3. server actions and route handlers */
@@ -43,8 +43,11 @@ const unguarded: string[] = [];
 for (const f of files) {
   const s = readFileSync(f, 'utf8');
   if (/^['"]use server['"]/.test(s.trimStart())) {
+    // A private helper in the same file that itself checks the user counts as the check (e.g. partner()).
+    const helpers = [...s.matchAll(/^async function (\w+)\s*\([^)]*\)[^{]*\{([\s\S]*?)\n\}/gm)].filter((h) => /await require(User|Actor|MoneyActor)\(/.test(h[2]!)).map((h) => h[1]!);
+    const checked = (body: string) => /requireUser\(|requireActor\(|requireMoneyActor\(/.test(body) || helpers.some((h) => new RegExp(`= await ${h}\\(`).test(body));
     for (const m of s.matchAll(/export async function (\w+)\s*\([^)]*\)[^{]*\{([\s\S]*?)\n\}/g)) {
-      if (!PUBLIC_ACTIONS.has(m[1]!) && !/requireUser\(|requireActor\(|requireMoneyActor\(/.test(m[2]!)) unguarded.push(`${relative(root, f)}:${m[1]}`);
+      if (!PUBLIC_ACTIONS.has(m[1]!) && !checked(m[2]!)) unguarded.push(`${relative(root, f)}:${m[1]}`);
     }
     if (/export (const|let|function [^a]|class)/.test(s.replace(/export async function/g, ''))) unguarded.push(`${relative(root, f)}: non-async export in a "use server" file`);
   }
@@ -86,7 +89,7 @@ const session = readFileSync(join(app, 'lib/session.ts'), 'utf8');
 const safeBase = /httpOnly: true, secure, path: '\/'/.test(session) && /__Host-/.test(session);
 checks.push({ name: 'cookies only set by the safe helper (HttpOnly, Secure, __Host-)', ok: rawCookies.length === 0 && safeBase, detail: rawCookies.map((f) => relative(root, f)).join(', ') });
 
-const html = files.filter((f) => /dangerouslySetInnerHTML|innerHTML\s*=|eval\(|new Function\(/.test(readFileSync(f, 'utf8')));
+const html = files.filter((f) => !/[\\/]test[\\/]/.test(f) && /dangerouslySetInnerHTML|innerHTML\s*=|eval\(|new Function\(/.test(readFileSync(f, 'utf8')));
 checks.push({ name: 'no raw HTML injection in the app', ok: html.length === 0, detail: html.map((f) => relative(root, f)).join(', ') });
 
 let failed = 0;

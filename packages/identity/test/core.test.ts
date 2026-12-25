@@ -32,6 +32,9 @@ test('field cipher: round trip, bound to row, tamper-proof, key rotation', () =>
   const parts = sealed.split(':');
   parts[3] = Buffer.from('tampered').toString('base64url');
   assert.throws(() => c1.decrypt(parts.join(':'), 'user:1'));
+  const short = sealed.split(':');
+  short[2] = Buffer.from(short[2]!, 'base64url').subarray(0, 4).toString('base64url');
+  assert.throws(() => c1.decrypt(short.join(':'), 'user:1'), /tag/i, 'a shortened tag (easier to forge) is refused');
   const c2 = new FieldCipher({ k1, k2 }, 'k2');
   assert.equal(c2.decrypt(sealed, 'user:1'), 'JBSWY3DPEHPK3PXP', 'old key still readable');
   assert.equal(c2.needsRotation(sealed), true);

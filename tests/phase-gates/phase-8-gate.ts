@@ -30,7 +30,7 @@ const hasPg = Boolean(pgEnv.PG_TEST_URL || process.env.PG_TEST || process.env.PG
 /* 1 */
 if (!hasPg) checks.push({ name: 'social tests need PostgreSQL', ok: false, detail: 'start Docker and run start-dev.cmd once, so .env has DATABASE_URL' });
 else {
-  const t = run('tsx', ['--test', 'test/social.test.ts'], join(root, 'packages/social'), pgEnv);
+  const t = run('tsx', ['--test', '--test-reporter=tap', 'test/social.test.ts'], join(root, 'packages/social'), pgEnv);
   const c = counts(t.stdout) ?? t.stderr.slice(0, 300);
   const gate = [...t.stdout.matchAll(/^ok \d+ - GATE: (.*)$/gm)].map((m) => m[1]!);
   const need = ['maths exact under load', 'high-water mark', 'investor stop-loss', 'abuse refused'];
@@ -85,7 +85,7 @@ checks.push({ name: `every social page (${pages.length}) and action checks the c
 /* 6 */
 const devSocial = read('scripts/dev-social.ts');
 const worker = read('scripts/copy-worker.ts');
-const migrations = readdirSync(join(root, 'db/migrations')).map((f) => read(`db/migrations/${f}`)).join('\n');
+const migrations = readdirSync(join(root, 'db/migrations')).filter((f) => f.endsWith('.sql')).map((f) => read(`db/migrations/${f}`)).join('\n');
 const prod = /process\.env\.NODE_ENV === 'production'\) \{ console\.error\('dev:social is for development only\.'\)/.test(devSocial)
   && /const dev = process\.env\.NODE_ENV !== 'production'/.test(worker) && /if \(!dev \|\|/.test(worker)
   && !/INSERT INTO system_flags/i.test(migrations);

@@ -7,7 +7,7 @@
  * 4. The database keeps the rules: final decisions, append-only history, one open case per rule, fixed files.
  * 5. Personal data is never stored readable: no plain name/address/phone/date-of-birth columns.
  * 6. Upload route: same-origin + signed-in + size before reading; file route cannot run code; proxy keeps 10 MB bodies whole.
- * 7. Production refuses test stand-ins and needs a real virus scanner and private storage; documents never in Git.
+ * 7. No test stand-in (vendor, scanner) is wired into the site; production needs a real virus scanner and private storage; documents never in Git.
  * 8. Money obeys verification (deposit cap, 30-day rule, withdrawals only when verified).
  * 9. Phase 4 gate (and through it Phases 3 and 2) still passes.
  */
@@ -29,12 +29,12 @@ const pgEnv: Record<string, string> = process.env.DATABASE_URL && !process.env.P
 const hasPg = Boolean(pgEnv.PG_TEST_URL || process.env.PG_TEST || process.env.PG_TEST_URL);
 
 /* 1 + 3 */
-const files = run('tsx', ['--test', 'test/files.test.ts'], join(root, 'packages/kyc'));
+const files = run('tsx', ['--test', '--test-reporter=tap', 'test/files.test.ts'], join(root, 'packages/kyc'));
 checks.push({ name: 'file-attack, storage, link and screening tests pass', ok: files.status === 0, detail: counts(files.stdout) });
 if (!hasPg) {
   checks.push({ name: 'verification + AML tests need PostgreSQL', ok: false, detail: 'start Docker and run start-dev.cmd once, so .env has DATABASE_URL' });
 } else {
-  const t = run('tsx', ['--test', 'test/kyc.test.ts'], join(root, 'packages/kyc'), pgEnv);
+  const t = run('tsx', ['--test', '--test-reporter=tap', 'test/kyc.test.ts'], join(root, 'packages/kyc'), pgEnv);
   const c = counts(t.stdout) ?? t.stderr.slice(0, 300);
   checks.push({ name: 'verification flow + money limits pass on PostgreSQL', ok: t.status === 0 && !/skipped [1-9]/.test(c), detail: c });
   const aml = ['AML: sanctions hit', 'AML: large deposit', 'AML: the same document'].filter((n) => new RegExp(`^ok \\d+ - ${n}`, 'm').test(t.stdout));
@@ -106,16 +106,18 @@ const fileOk = /'content-security-policy': "default-src 'none';[^"]*; sandbox"/.
   && /currentUser\(\)/.test(fileRoute) && /openFile\(sess\.user\.id/.test(fileRoute);
 // proxy.ts headers replace a route's own, so the document policy must also be set there.
 const proxyTs = read('apps/client-app/proxy.ts');
-const proxyOk = /proxyClientMaxBodySize: '1[1-9]mb'/.test(cfg) && /DOCUMENT_CSP = "default-src 'none';[^"]*; sandbox"/.test(proxyTs) && /startsWith\('\/api\/kyc\/file\/'\)\) \{\s*headers\['Content-Security-Policy'\] = DOCUMENT_CSP/.test(proxyTs);
+const proxyOk = /proxyClientMaxBodySize: '1[1-9]mb'/.test(cfg) && /DOCUMENT_CSP = "default-src 'none';[^"]*; sandbox"/.test(proxyTs) && /if \(request\.nextUrl\.pathname\.startsWith\('\/api\/kyc\/file\/'\)(?: \|\| [^{}]*)?\) \{\s*headers\['Content-Security-Policy'\] = DOCUMENT_CSP/.test(proxyTs);
 checks.push({ name: 'upload/file routes: same-origin, signed-in owner, size first, cannot run code; 10 MB bodies arrive whole', ok: uploadOk && fileOk && proxyOk,
   detail: [!uploadOk && 'upload route', !fileOk && 'file route', !proxyOk && 'proxy (body limit or document policy)'].filter(Boolean).join(', ') || undefined });
 
 /* 7 */
 const envTs = read('apps/client-app/lib/env.ts');
 const kycTs = read('apps/client-app/lib/kyc.ts');
-const prodOk = /DEMO_KYC_SECRET must not be set in production/.test(envTs) && /CLAMD_HOST is required in production/.test(envTs) && /KYC_STORAGE_DIR is required in production/.test(envTs)
-  && /No SMS gateway configured/.test(kycTs) && /SMS_API_KEY and SMS_SENDER_ID are required in production/.test(envTs) && /^\.data\/$/m.test(read('.gitignore'));
-checks.push({ name: 'production refuses test stand-ins, needs a virus scanner + private storage; documents never in Git', ok: prodOk });
+// Real services only (owner, 2026-12-08): a person decides, ClamAV scans. SMS keys may come from the API integrations
+// page, so a missing gateway fails when a code is sent (never written to a log in production).
+const prodOk = /vendor: new ManualKycVendor\(\)/.test(kycTs) && /scanner: new ClamdScanner\(/.test(kycTs) && !/new (DemoKycVendor|SignatureScanner)\(/.test(kycTs) && /CLAMD_HOST is required in production/.test(envTs) && /KYC_STORAGE_DIR is required in production/.test(envTs)
+  && /if \(env\.NODE_ENV === 'production'\) throw new Error\('No SMS gateway configured'\);/.test(kycTs) && /^\.data\/$/m.test(read('.gitignore'));
+checks.push({ name: 'no test stand-ins; production needs a virus scanner + private storage; documents never in Git', ok: prodOk });
 
 /* 8 */
 const moneyTs = read('apps/client-app/lib/money.ts');

@@ -6,7 +6,7 @@
  * 3. The database itself has the safety rules (append-only, balanced, no overdraft, state machine, unique keys).
  * 4. No code outside the ledger storage writes to ledger tables.
  * 5. Every money request carries a one-time request key; every money page checks the user.
- * 6. Webhooks: raw body, signature + timestamp + replay checks; test provider impossible in production.
+ * 6. Webhooks: raw body, signature + timestamp + replay checks; the test payment provider is not in the apps at all.
  * 7. Page files only export what Next.js allows (a wrong export breaks the production build).
  * 8. The site reads the project's .env in development (otherwise it silently runs on memory storage).
  * 9. Phase 3 gate (and through it Phase 2) still passes.
@@ -33,10 +33,10 @@ const hasPg = Boolean(pgEnv.PG_TEST_URL || process.env.PG_TEST || process.env.PG
 if (!hasPg) {
   checks.push({ name: 'money tests need PostgreSQL', ok: false, detail: 'start Docker and run start-dev.cmd once, so .env has DATABASE_URL' });
 } else {
-  const t = run('tsx', ['--test', 'test/money.test.ts'], join(root, 'packages/money'), pgEnv);
+  const t = run('tsx', ['--test', '--test-reporter=tap', 'test/money.test.ts'], join(root, 'packages/money'), pgEnv);
   const c = counts(t.stdout) ?? t.stderr.slice(0, 300);
   checks.push({ name: 'money + attack tests pass on PostgreSQL', ok: t.status === 0 && !/skipped [1-9]/.test(c), detail: c });
-  const s = run('tsx', ['--test', 'test/stress.test.ts'], join(root, 'packages/money'), { ...pgEnv, STRESS_OPS: process.env.STRESS_OPS ?? '10000' });
+  const s = run('tsx', ['--test', '--test-reporter=tap', 'test/stress.test.ts'], join(root, 'packages/money'), { ...pgEnv, STRESS_OPS: process.env.STRESS_OPS ?? '10000' });
   const line = s.stdout.match(/\[stress\][^\n]*/)?.[0];
   checks.push({ name: `${process.env.STRESS_OPS ?? '10000'} concurrent operations: no double spend, ledger balances`, ok: s.status === 0 && !/skipped [1-9]/.test(counts(s.stdout) ?? ''), detail: line ?? counts(s.stdout) ?? s.stderr.slice(0, 300) });
 }
@@ -72,12 +72,15 @@ const open = moneyPages.filter((f) => !/requireMoneyActor\(/.test(readFileSync(f
 checks.push({ name: `money requests carry a one-time key; ${moneyPages.length} money pages check the user`, ok: keyed.length === 3 && open.length === 0 && moneyPages.length >= 6, detail: `keyed: ${keyed.join(', ')}${open.length ? `; open: ${open.map((f) => relative(root, f)).join(', ')}` : ''}` });
 
 /* 6 */
-const hook = readFileSync(join(app, 'api/webhooks/demo-psp/route.ts'), 'utf8');
+// No provider webhook route exists today (MetaMask is read on-chain, bank transfers are approved by staff). Any route
+// added under api/webhooks must read the raw body and hand it to handleWebhook().
+const hookDir = join(app, 'api/webhooks');
+const hooks = existsSync(hookDir) ? walk(hookDir).filter((f) => /[\\/]route\.ts$/.test(f)).map((f) => readFileSync(f, 'utf8')) : [];
 const psp = readFileSync(join(root, 'packages/money/src/psp.ts'), 'utf8');
-const envTs = readFileSync(join(root, 'apps/client-app/lib/env.ts'), 'utf8');
-const hookOk = /request\.text\(\)/.test(hook) && /handleWebhook\(/.test(hook) && /timingSafeEqual/.test(psp) && /WEBHOOK_WINDOW_MS = 5 \* 60_000/.test(psp)
-  && /firstTimeEvent/.test(readFileSync(join(root, 'packages/money/src/service.ts'), 'utf8')) && /DEMO_PSP_SECRET must not be set in production/.test(envTs);
-checks.push({ name: 'webhooks: raw body, signature, 5-minute window, replay store; test provider blocked in production', ok: hookOk });
+const testPsp = code.filter((f) => !f.endsWith(join('money', 'src', 'psp.ts')) && /new DemoPsp\(/.test(readFileSync(f, 'utf8')));
+const hookOk = hooks.every((h) => /request\.text\(\)/.test(h) && /handleWebhook\(/.test(h)) && /timingSafeEqual/.test(psp) && /WEBHOOK_WINDOW_MS = 5 \* 60_000/.test(psp)
+  && /firstTimeEvent/.test(readFileSync(join(root, 'packages/money/src/service.ts'), 'utf8')) && testPsp.length === 0;
+checks.push({ name: 'webhooks: raw body, signature, 5-minute window, replay store; no test payment provider in the apps', ok: hookOk, detail: testPsp.map((f) => relative(root, f)).join(', ') || undefined });
 
 /* 7 */
 const allowed = new Set(['default', 'metadata', 'generateMetadata', 'viewport', 'generateViewport', 'dynamic', 'revalidate', 'fetchCache', 'runtime', 'preferredRegion', 'maxDuration', 'generateStaticParams', 'dynamicParams', 'experimental_ppr']);

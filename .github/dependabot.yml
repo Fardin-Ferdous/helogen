@@ -10,6 +10,8 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
   - package-ecosystem: docker
     directories: ["/apps/client-app", "/apps/admin-app"]
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }

@@ -55,7 +55,7 @@ export class FieldCipher {
     const [id, iv, tag, ct] = parts as [string, string, string, string];
     const key = this.keys.get(id);
     if (!key) throw new Error('Unknown key id');
-    const d = createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64url'));
+    const d = createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64url'), { authTagLength: 16 });
     d.setAAD(Buffer.from(aad));
     d.setAuthTag(Buffer.from(tag, 'base64url'));
     return Buffer.concat([d.update(Buffer.from(ct, 'base64url')), d.final()]).toString('utf8');

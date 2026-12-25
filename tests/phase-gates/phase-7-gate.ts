@@ -7,7 +7,7 @@
  *    https + allowed-host check, and opened with noopener/noreferrer.
  * 3. The real provider adapter: https only, timeout, no redirects, JSON only, size cap; customers never call it
  *    directly (one shared cache per feed).
- * 4. Production: a real provider is required; test content and test trades can never run there; the database
+ * 4. No made-up content: without a real provider the pages are empty; test trades never run in production; the database
  *    refuses test trades on real accounts.
  * 5. Analytics and Performance pages and the CSV route check the signed-in customer; every Performance query
  *    is limited to the customer's own accounts in SQL.
@@ -32,7 +32,7 @@ const hasPg = Boolean(pgEnv.PG_TEST_URL || process.env.PG_TEST || process.env.PG
 /* 1 */
 if (!hasPg) checks.push({ name: 'insight tests need PostgreSQL', ok: false, detail: 'start Docker and run start-dev.cmd once, so .env has DATABASE_URL' });
 else {
-  const t = run('tsx', ['--test', 'test/content.test.ts', 'test/performance.test.ts'], join(root, 'packages/insight'), pgEnv);
+  const t = run('tsx', ['--test', '--test-reporter=tap', 'test/content.test.ts', 'test/performance.test.ts'], join(root, 'packages/insight'), pgEnv);
   const c = counts(t.stdout) ?? t.stderr.slice(0, 300);
   const gate = [...t.stdout.matchAll(/^ok \d+ - GATE: (.*)$/gm)].map((m) => m[1]!);
   const need = ['injection fails', 'provider outage handled', 'never-reachable provider', 'no cross-user access', 'maths exact'];
@@ -64,22 +64,23 @@ const env = read('apps/client-app/lib/env.ts');
 const lib = read('apps/client-app/lib/insight.ts');
 const trades = read('scripts/dev-trades.ts');
 const sql = read('db/migrations/0006_insight.sql');
-const prod = /INSIGHT_PROVIDER_URL is required in production/.test(env) && /INSIGHT_PROVIDER_URL: \{ kind: 'url', protocols: \['https:'\]/.test(env)
-  && /if \(env\.NODE_ENV === 'production'\) throw new Error\('INSIGHT_PROVIDER_URL is required in production'\)/.test(lib)
+const demoContent = code.filter((f) => !f.endsWith(join('insight', 'src', 'providers.ts')) && /new DemoInsightProvider\(/.test(readFileSync(f, 'utf8')));
+const prod = demoContent.length === 0 && /INSIGHT_PROVIDER_URL: \{ kind: 'url', protocols: \['https:'\]/.test(env)
+  && /if \(!a\.on\) return \[\];/.test(lib) && /new HttpInsightProvider\(/.test(lib)
   && /process\.env\.NODE_ENV === 'production'\) \{ console\.error\('dev:trades is for development only\.'\)/.test(trades)
   && /NEW\.source = 'demo_sim' AND a\.kind <> 'demo'/.test(sql) && /deal currency must match the account currency/.test(sql);
-checks.push({ name: 'production: real provider required; no test content or test trades; database refuses test trades on real accounts', ok: prod });
+checks.push({ name: 'real provider or nothing: no test content; no test trades in production; database refuses test trades on real accounts', ok: prod });
 
 /* 5 */
 const pageA = read('apps/client-app/app/(app)/analytics/page.tsx');
 const pageP = read('apps/client-app/app/(app)/performance/page.tsx');
 const route = read('apps/client-app/app/api/performance-csv/route.ts');
-const guarded = /await requireUser\(\)/.test(pageA) && /const \{ user \} = await requireUser\(\)/.test(pageP) && /svc\.overview\(user\.id/.test(pageP)
+const guarded = /await requireUser\(\)/.test(pageA) && /const \{ user, actor \} = await requireActorSession\(\)/.test(pageP) && /export async function requireActorSession\(\) \{\s*const \{ user, session \} = await requireUser\(\)/.test(read('apps/client-app/lib/accounts.ts')) && /svc\.overview\(user\.id/.test(pageP)
   && /if \(!sess\) return new Response\('signed out', \{ status: 401/.test(route) && /svc\.csv\(sess\.user\.id/.test(route) && /'cache-control': 'no-store'/.test(route);
 const perf = read('packages/insight/src/performance.ts');
 const repoBody = perf.slice(perf.indexOf('export class PerformanceRepo'), perf.indexOf('/* ---------------- service'));
 const queries = [...repoBody.matchAll(/this\.q\(`([\s\S]*?)`/g)].map((m) => m[1]!);
-const scoped = queries.length >= 5 && queries.every((q) => /WHERE user_id = \$1/.test(q) || /WHERE \$\{this\.where\}/.test(q)) && /private where = `a\.user_id = \$1 AND d\.trading_account_id = ANY\(\$2::uuid\[\]\)/.test(perf);
+const scoped = queries.length >= 5 && queries.every((q) => /WHERE (a\.)?user_id = \$1/.test(q) || /WHERE \$\{this\.where\}/.test(q)) && /private where = `a\.user_id = \$1 AND d\.trading_account_id = ANY\(\$2::uuid\[\]\)/.test(perf);
 checks.push({ name: `pages and CSV route check the customer; all ${queries.length} Performance queries limited to own accounts in SQL`, ok: guarded && scoped });
 
 /* 6 */

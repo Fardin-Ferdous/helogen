@@ -206,7 +206,7 @@ for (const m of MODES) {
   else ok('page-overflow');
   // Menu starts closed, opens on tap, and content is reachable without scrolling past it
   const navHidden = await page.evaluate(() => getComputedStyle(document.getElementById('h-app-nav')!).display === 'none');
-  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   const navShown = await page.evaluate(() => getComputedStyle(document.getElementById('h-app-nav')!).display !== 'none');
   if (!navHidden || !navShown) violations.push({ mode: 'phone', check: 'mobile-menu', detail: `hidden=${navHidden} shown=${navShown}` });
   else ok('mobile-menu');

@@ -128,7 +128,7 @@ async function publicIps(host: string): Promise<{ ips: string[]; refused: string
 }
 function tlsInfo(ip: string, host: string): Promise<{ authorized: boolean; error: string | null; validTo: number | null; issuer: string | null }> {
   return new Promise((resolve) => {
-    const sock = tlsConnect({ host: ip, port: 443, servername: host, timeout: 5_000, rejectUnauthorized: false, ALPNProtocols: ['http/1.1'] }, () => {
+    const sock = tlsConnect({ host: ip, port: 443, servername: host, timeout: 5_000, ALPNProtocols: ['http/1.1'] }, () => {
       const cert = sock.getPeerCertificate() as PeerCertificate;
       const validTo = cert?.valid_to ? Date.parse(cert.valid_to) : null;
       resolve({ authorized: sock.authorized, error: sock.authorized ? null : String(sock.authorizationError ?? 'not trusted'), validTo: Number.isNaN(validTo) ? null : validTo, issuer: cert?.issuer?.O ? String(cert.issuer.O).slice(0, 80) : null });

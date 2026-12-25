@@ -34,7 +34,7 @@ const fnBody = (src: string, name: string) => { const i = src.indexOf(`async ${n
 /* 1 */
 if (!hasPg) checks.push({ name: 'support tests need PostgreSQL', ok: false, detail: 'start Docker and run start-dev.cmd once, so .env has DATABASE_URL' });
 else {
-  const t = run('tsx', ['--test', 'test/support.test.ts'], join(root, 'packages/support'), pgEnv);
+  const t = run('tsx', ['--test', '--test-reporter=tap', 'test/support.test.ts'], join(root, 'packages/support'), pgEnv);
   const c = counts(t.stdout) ?? t.stderr.slice(0, 300);
   const gate = [...t.stdout.matchAll(/^ok \d+ - GATE: (.*)$/gm)].map((m) => m[1]!);
   const need = ['tickets — own only', 'tickets and chat — limits', 'support PIN', 'self-referral caught', 'rewards paid exactly once', 'invite rules', 'partners'];

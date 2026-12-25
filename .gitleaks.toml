@@ -1,0 +1,22 @@
+# gitleaks: all default rules, plus the made-up keys our own tests use.
+# Only these exact values, and only in these test files. Never add a real key here: rotate it instead.
+title = "Helogen"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Made-up keys in unit tests"
+condition = "AND"
+regexTarget = "match"
+paths = [
+  '''^packages/config/test/integrations\.test\.ts$''',
+  '''^packages/market/test/market\.test\.ts$''',
+  '''^packages/market/test/twelvedata\.test\.ts$''',
+]
+regexes = [
+  '''\benvkey12345678\b''',
+  '''\bsk_live_wrong123456\b''',
+  '''\btmKEY_secret_12345\b''',
+  '''\babcdef0123456789abcdef0123456789\b''',
+]

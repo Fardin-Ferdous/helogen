@@ -80,6 +80,7 @@ test('storage: files are encrypted at rest under random names; wrong key or swap
   assert.deepEqual(decryptFile((await store.get(k))!, key, 'kyc-doc:A'), plain);
   assert.throws(() => decryptFile(onDisk, key, 'kyc-doc:B'), 'file moved to another document id does not open');
   assert.throws(() => decryptFile(onDisk, Buffer.alloc(32), 'kyc-doc:A'));
+  assert.throws(() => decryptFile(onDisk.subarray(0, 24), key, 'kyc-doc:A'), /Not an encrypted document/, 'a file cut inside its tag is refused');
   await assert.rejects(store.put('../../etc/passwd', data), /Bad storage key/, 'path traversal impossible');
   await assert.rejects(store.get('..%2f..%2fsecret'.padEnd(64, 'a')), /Bad storage key/);
   assert.equal(await store.get('a'.repeat(64)), null);
