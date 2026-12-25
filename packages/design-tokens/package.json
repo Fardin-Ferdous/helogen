@@ -1,0 +1,13 @@
+{
+  "name": "@helogen/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p ../../tsconfig.packages.json --noEmit"
+  }
+}

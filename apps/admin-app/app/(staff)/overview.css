@@ -1,0 +1,60 @@
+/* Staff Overview (owner, 2026-12-15): the trader dashboard's look (client dashboard.css) for the staff panel's home.
+   Only design-token colours; a status colour always comes with its word. */
+.ov { display: grid; gap: 28px; max-inline-size: 1260px; }
+.ov-head h1 { margin: 0; font: 600 var(--page-title-size, 22px)/28px var(--font-sans); letter-spacing: 0; color: var(--ink); }
+.ov-head p { margin: 6px 0 0; color: var(--ink-muted); font-size: 13px; line-height: 20px; }
+
+.ov-sec { display: flex; flex-direction: column; gap: 14px; min-inline-size: 0; }
+.ov-sec__head { display: flex; align-items: center; gap: 18px; min-block-size: 32px; }
+.ov-sec__head h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--ink); }
+.h-app__content .ov-link { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; color: var(--brand); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.h-app__content .ov-link:hover { color: var(--brand-hover); }
+.ov-sub { color: var(--ink-faint); font-size: 12px; line-height: 16px; font-weight: 400; }
+.ov-card { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 22px 24px; }
+.ov-sec > .ov-card { flex: 1; }
+.ov-h3 { margin: 0 0 4px; color: var(--ink-muted); font-size: 13px; line-height: 18px; font-weight: 600; }
+.ov-empty { margin: 0; padding: 12px 0; color: var(--ink-muted); font-size: 14px; }
+.ov-card.ov-empty { padding: 22px 24px; }
+.ov-foot { margin: 16px 0 0; color: var(--ink-faint); font-size: 12px; line-height: 16px; }
+.ov-divider { border: 0; border-block-start: 1px solid var(--line); margin: 18px 0; }
+
+/* Work queues: one tile per queue this person works; the number is the work waiting. */
+.ov-queues { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 14px; }
+.h-app__content a.ov-q { display: grid; gap: 6px; padding: 18px 20px; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius-md); color: var(--ink); text-decoration: none; transition: border-color var(--t-ui), background-color var(--t-ui); }
+.h-app__content a.ov-q:hover { border-color: color-mix(in srgb, var(--brand) 45%, transparent); background: var(--surface-2); color: var(--ink); }
+.ov-q__label { color: var(--ink-muted); font-size: 13px; line-height: 18px; }
+.ov-q__count { color: var(--ink); font-size: 28px; line-height: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ov-q[data-busy='false'] .ov-q__count { color: var(--ink-faint); }
+
+/* A status word with its dot: waiting (amber), fine (green), stopped or broken (red), closed (grey). */
+.ov-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.ov-dot::before { content: ''; flex: none; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--warning); }
+.ov-dot--ok::before { background: var(--buy); }
+.ov-dot--bad::before { background: var(--sell); }
+.ov-dot--off::before { background: var(--ink-faint); }
+
+/* Two columns, like the dashboard's sections. */
+.ov-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; align-items: stretch; }
+@media (max-width: 1100px) { .ov-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Numbers side by side. */
+.ov-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 16px; margin: 0; }
+.ov-stat { display: flex; flex-direction: column; gap: 4px; min-inline-size: 0; }
+.ov-stat dt { color: var(--ink-faint); font-size: 12px; line-height: 16px; }
+.ov-stat dd { margin: 0; color: var(--ink); font-size: 20px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ov-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0; }
+
+/* Rows: money by currency, newest customers, system checks. */
+.ov-list { list-style: none; margin: 0; padding: 0; }
+.ov-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding-block: 11px; font-size: 14px; }
+.ov-row + .ov-row { border-block-start: 1px solid var(--line); }
+.ov-row__main { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; color: var(--ink); font-weight: 500; }
+.ov-row__main > :first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ov-row__end { color: var(--ink); font-weight: 600; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ov-in { color: var(--buy); }
+
+@media (max-width: 640px) {
+  .ov-card, .ov-card.ov-empty { padding: 18px 16px; }
+  .ov-queues { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .h-app__content a.ov-q { padding: 14px; }
+}

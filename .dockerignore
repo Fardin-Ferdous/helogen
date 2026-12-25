@@ -1,0 +1,23 @@
+# Docker build context (owner, 2026-12-15): only source goes to the builder. Secrets, local data, logs, installed
+# packages and build output stay on this PC; the Dockerfiles install and build everything themselves.
+.git
+**/node_modules
+**/.next
+**/dist
+**/build
+**/coverage
+**/playwright-report
+**/test-results
+logs
+**/*.log
+.data
+secrets
+.env
+.env.*
+!.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*firebase-adminsdk*.json
+**/*serviceAccount*.json
+packages/ui/gallery/dist

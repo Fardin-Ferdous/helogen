@@ -1,0 +1,141 @@
+{
+  "name": "Helogen Trader — vivid",
+  "about": "Colour-only layer on top of trader.json, for the customer site only (apps/client-app). Owner's order 2026-12-13: the trader site looked dull; keep black and gold and the layout, make colours richer. Deeper black ground, warm gold-tinted surfaces and hairlines, brighter secondary text, metallic gold buttons, vivid green/red, stronger gold glow. The gold itself (#F0B90B) is kept. Light theme values are unchanged. The staff portals keep trader.json alone.",
+  "color": {
+    "ground": {
+      "dark": "#060607",
+      "light": "#FAFAFA"
+    },
+    "surface-1": {
+      "dark": "#121110",
+      "light": "#FFFFFF"
+    },
+    "surface-2": {
+      "dark": "#1B1915",
+      "light": "#F5F5F5"
+    },
+    "surface-3": {
+      "dark": "#29261E",
+      "light": "#EAECEF"
+    },
+    "line": {
+      "dark": "#332C1F",
+      "light": "#EAECEF"
+    },
+    "line-strong": {
+      "dark": "#4D4130",
+      "light": "#D5D8DC"
+    },
+    "ink-muted": {
+      "dark": "#ADADB6",
+      "light": "#5E6673"
+    },
+    "ink-faint": {
+      "dark": "#7E818B",
+      "light": "#848E9C"
+    },
+    "gold-soft": {
+      "dark": "#FFD84A",
+      "light": "#6F4E00"
+    },
+    "brand-hover": {
+      "dark": "#FFD43B",
+      "light": "#6F4E00"
+    },
+    "brand-soft": {
+      "dark": "#33280A",
+      "light": "#FFF6D6"
+    },
+    "warning-soft": {
+      "dark": "#33280A",
+      "light": "#FFF6D6"
+    },
+    "buy": {
+      "dark": "#16D68F",
+      "light": "#037A50"
+    },
+    "buy-soft": {
+      "dark": "#0B3324",
+      "light": "#E2F5EC"
+    },
+    "sell": {
+      "dark": "#FF4D5E",
+      "light": "#C9283E"
+    },
+    "sell-soft": {
+      "dark": "#3A141B",
+      "light": "#FCE8EA"
+    },
+    "info": {
+      "dark": "#6EA8FF",
+      "light": "#1D4ED8"
+    },
+    "info-soft": {
+      "dark": "#0E1B36",
+      "light": "#E8EFFD"
+    },
+    "chart-grid": {
+      "dark": "#1C1B20",
+      "light": "#EEF0F2"
+    },
+    "fill-start": {
+      "dark": "#FFD43B",
+      "light": "#F0B90B"
+    },
+    "fill-end": {
+      "dark": "#F0A500",
+      "light": "#E0A800"
+    },
+    "card-top": {
+      "dark": "#221D10",
+      "light": "#FFFFFF"
+    },
+    "card-bottom": {
+      "dark": "#0D0D0F",
+      "light": "#FCFCFC"
+    },
+    "hero-start": {
+      "dark": "#3A2C08",
+      "light": "#FFF8E1"
+    },
+    "hero-mid": {
+      "dark": "#121110",
+      "light": "#FFFBEF"
+    },
+    "hero-end": {
+      "dark": "#09090B",
+      "light": "#FFFFFF"
+    },
+    "glow-indigo": {
+      "dark": "rgba(240,185,11,0.20)",
+      "light": "rgba(240,185,11,0.06)"
+    },
+    "glow-cyan": {
+      "dark": "rgba(255,150,30,0.07)",
+      "light": "rgba(0,0,0,0.03)"
+    },
+    "nav-active-start": {
+      "dark": "rgba(240,185,11,0.24)",
+      "light": "rgba(240,185,11,0.14)"
+    },
+    "glass": {
+      "dark": "rgba(18,17,16,0.80)",
+      "light": "rgba(255,255,255,0.82)"
+    },
+    "glass-line": {
+      "dark": "rgba(255,214,102,0.12)",
+      "light": "rgba(30,35,41,0.08)"
+    },
+    "glow-gold": {
+      "dark": "rgba(240,185,11,0.42)",
+      "light": "rgba(240,185,11,0.22)"
+    }
+  },
+  "gradient": [
+    {
+      "name": "grad-border",
+      "value": "linear-gradient(135deg, rgba(240,185,11,0.55), rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.05) 60%, rgba(240,185,11,0.32))",
+      "usage": "Hairline gradient border on highlighted cards."
+    }
+  ]
+}

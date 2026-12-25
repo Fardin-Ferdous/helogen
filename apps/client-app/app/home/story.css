@@ -1,0 +1,348 @@
+/* Home page as a scroll story (home/story.tsx, flag home.story). Layout first; all scroll motion is at the end,
+   inside @supports (animation-timeline: view()) and outside reduced motion, so without it every part simply sits in
+   place. Only transform, opacity and a small blur are animated. */
+
+.st { --st-max: 1240px; --st-pad: clamp(20px, 4vw, 40px); --st-ease: cubic-bezier(0.16, 1, 0.3, 1); }
+.st-sec { position: relative; max-inline-size: var(--st-max); margin-inline: auto; padding: clamp(64px, 9vw, 128px) var(--st-pad) 0; scroll-margin-block-start: 72px; isolation: isolate; }
+.st-h2 { margin: 0; font: 700 clamp(34px, 4.4vw, 60px)/1.05 var(--font-display); letter-spacing: -0.02em; }
+.st-lead { margin: 0; max-inline-size: 48ch; color: var(--ink-muted); font-size: 17px; line-height: 1.6; }
+.st-head { display: grid; gap: 14px; justify-items: center; text-align: center; margin-block-end: clamp(28px, 4vw, 48px); }
+.st-head .st-lead { margin-inline: auto; }
+
+/* Glass card. No backdrop blur: over the moving canvases it is redrawn every frame and makes scrolling stutter. */
+.st-glass {
+  position: relative; border-radius: 22px; border: 1px solid var(--glass-line, rgba(255, 255, 255, 0.08));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--surface-2) 88%, transparent), color-mix(in srgb, var(--surface-1) 82%, transparent));
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+/* Rounded glass card with a thin gold edge (hero cards): dark glass on the padding box, a gold gradient on the
+   border box. On hover (fine pointer, motion allowed) it tilts towards the pointer and glows (home/tilt.tsx sets
+   --tx/--ty for the tilt and --gx/--gy for the light). The tilt uses the `rotate` property, so it never fights the
+   scroll animation on `transform`; the parent list gives the perspective. */
+.st-cut {
+  position: relative; isolation: isolate; border: 1px solid transparent; border-radius: 22px;
+  background:
+    radial-gradient(120% 140% at 0 0, rgba(240, 185, 11, 0.1), transparent 55%) padding-box,
+    linear-gradient(160deg, rgba(24, 24, 27, 0.94), rgba(10, 10, 12, 0.92)) padding-box,
+    linear-gradient(135deg, rgba(248, 209, 47, 0.75), rgba(240, 185, 11, 0.18) 35%, rgba(240, 185, 11, 0.12) 65%, rgba(248, 209, 47, 0.6)) border-box;
+  box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.9);
+  rotate: var(--tx, 1) var(--ty, 0) 0 var(--ta, 0deg);
+  transition: rotate 1.2s var(--st-ease);
+}
+.st-cut::before { content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 1px rgba(248, 209, 47, 0.35), 0 18px 60px -18px rgba(240, 185, 11, 0.55); transition: opacity 0.9s var(--st-ease); }
+.st-cut[data-hover='true']::before, .st-cut:focus-within::before { opacity: 1; }
+.st-cut::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.9s var(--st-ease);
+  background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), rgba(248, 209, 47, 0.16), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgba(248, 209, 47, 0.9);
+}
+.st-cut[data-hover='true'] { transition: rotate 0.6s var(--st-ease); }
+.st-cut[data-hover='true']::after { opacity: 1; }
+.st-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line-strong);
+  color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+  transition: border-color var(--t-fast, 0.15s), background-color var(--t-fast, 0.15s);
+}
+.st-pill:hover { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.st-pill:focus-visible, .st-badge:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* Turning circular badge */
+.st-badge { position: relative; display: grid; place-items: center; inline-size: 120px; aspect-ratio: 1; border-radius: 50%; color: var(--ink); text-decoration: none; }
+.st-badge__ring { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; animation: st-turn 18s linear infinite; }
+.st-badge__ring text { fill: var(--ink-muted); font: 600 9.6px var(--font-code); letter-spacing: 0.22em; text-transform: uppercase; }
+.st-badge__dot { display: grid; place-items: center; inline-size: 52px; aspect-ratio: 1; border-radius: 50%; background: var(--gold); color: #0C0D0F; box-shadow: 0 0 28px -4px var(--glow-gold, rgba(240, 185, 11, 0.6)); transition: transform 0.25s var(--ease-out); }
+.st-badge:hover .st-badge__dot { transform: scale(1.08) rotate(-12deg); }
+@keyframes st-turn { to { transform: rotate(360deg); } }
+
+/* Giant wordmark */
+.st-word {
+  margin: 0; font: 800 clamp(96px, 21vw, 340px)/0.82 var(--font-display); letter-spacing: -0.04em; text-transform: uppercase; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--gold) 26%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 16%, transparent), transparent 85%); -webkit-background-clip: text; background-clip: text;
+  user-select: none; pointer-events: none;
+}
+
+.st { --hz: 53svh; }
+/* ---------- The Earth behind the whole page ---------- */
+/* Fixed, so it never moves with the content; only its transform is animated by the scroll (see the motion part). */
+.st-earth {
+  --es: min(160vw, 2300px, 230svh); --ey: var(--hz); position: fixed; z-index: -1; inset-inline-start: 50%; inset-block-start: 0;
+  inline-size: var(--es); aspect-ratio: 1; margin-inline-start: calc(var(--es) / -2); pointer-events: none;
+  transform: translate3d(var(--ex, 0px), calc(var(--ey) - 4%), 0); will-change: transform;
+}
+.st-earth__halo { position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(240, 185, 11, 0.24), rgba(240, 185, 11, 0.06) 72%, transparent); }
+.st-earth__body { position: absolute; inset: 4%; border-radius: 50%; background: radial-gradient(circle at 50% 8%, #2a2312 0%, #121110 22%, #070708 60%); box-shadow: inset 0 -60px 140px rgba(0, 0, 0, 0.85); }
+.st-earth__dots { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity 1.2s var(--ease-out); }
+.st-earth__dots[data-ready='true'] { opacity: 0.85; }
+.st-earth__dots[data-off='true'] { display: none; }
+.st-earth__rim { position: absolute; inset: 4%; border-radius: 50%; box-shadow: inset 0 4px 0 rgba(255, 226, 120, 0.7), inset 0 40px 80px -30px rgba(248, 209, 47, 0.7), 0 -6px 30px rgba(248, 209, 47, 0.45), 0 -40px 140px -20px rgba(240, 185, 11, 0.5); }
+[data-theme='light'] .st-earth { opacity: 0.4; }
+
+/* ---------- 1. Hero (owner's mockup) ---------- */
+/* Centred: pill, two-line headline, two-line subtitle, two buttons; the horizon passes just under the buttons; two
+   rounded glass cards sit on the planet; */
+.st-hero { position: relative; touch-action: pan-y; }   /* sideways touch drags spin the Earth; up/down scrolls */
+html[data-globe-hover='true'] .st { cursor: grab; }
+html[data-globe-drag='true'], html[data-globe-drag='true'] .st { cursor: grabbing; user-select: none; }
+.st-hero__stage {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  min-block-size: 100svh; padding: clamp(108px, 15svh, 146px) var(--st-pad) clamp(14px, 2.4svh, 26px);
+  max-inline-size: 1800px; margin-inline: auto; transform-origin: 50% 40%;
+}
+.st-hero__copy { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.st-hero__title { margin: clamp(10px, 2svh, 22px) 0 0; font: 800 clamp(44px, min(6.6vw, 12.4svh), 128px)/0.98 var(--font-display); letter-spacing: -0.03em; }
+.st-hero__title em {
+  font-style: normal; color: transparent; padding-inline-end: 0.04em;
+  background: linear-gradient(90deg, #F5B21B 0%, #FF7A12 18%, #FF9F1A 34%, #FFC21F 60%, #F7B500 100%); -webkit-background-clip: text; background-clip: text;
+}
+/* "Welcome to Helogen": small line under the headline, a gold rule on each side.
+   Each rule is thick next to the text and tapers to a fine point at its outer end. */
+.st-hero__welcome { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.4vw, 22px); margin: clamp(14px, 2.6svh, 28px) 0 0;
+  color: rgba(255, 255, 255, 0.82); font-size: clamp(13px, 1vw, 17px); font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; }
+.st-hero__rule { inline-size: clamp(56px, 11vw, 200px); block-size: 3px; background: linear-gradient(90deg, rgba(240, 185, 11, 0), #F0B90B 70%, #F8D12F);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%); filter: drop-shadow(0 0 6px rgba(240, 185, 11, 0.55)); }
+.st-hero__rule--r { transform: scaleX(-1); }
+/* Every small section label on the landing page ("How it works", "On your phone", ...) uses the same look as
+   "Welcome to Helogen": light uppercase letter-spaced text with a tapered gold rule on each side. */
+.st .tr-overline { gap: clamp(10px, 1.1vw, 16px); font: 600 clamp(12px, 0.9vw, 14px)/1.4 var(--font-sans); letter-spacing: 0.24em; color: rgba(255, 255, 255, 0.82); }
+.st .tr-overline::before, .st .tr-overline::after { content: ''; inline-size: clamp(36px, 6vw, 110px); block-size: 3px; opacity: 1;
+  background: linear-gradient(90deg, rgba(240, 185, 11, 0), #F0B90B 70%, #F8D12F); clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  filter: drop-shadow(0 0 6px rgba(240, 185, 11, 0.55)); }
+.st .tr-overline::after { transform: scaleX(-1); }
+.st-hero__lead { margin: clamp(12px, 2.4svh, 24px) 0 0; color: rgba(255, 255, 255, 0.82); font-size: clamp(15px, 1.4vw, 25px); line-height: 1.38; }
+.st-hero__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 1.2vw, 20px); margin-block-start: clamp(16px, 3svh, 30px); }
+.st-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-block-size: clamp(48px, 3.8vw, 68px); padding-inline: clamp(22px, 1.8vw, 32px); border-radius: 14px;
+  font-size: clamp(15px, 1.12vw, 20px); font-weight: 700; text-decoration: none; transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s;
+}
+.st-btn--gold { background: linear-gradient(180deg, #FFD43B, var(--gold)); color: #0C0D0F; box-shadow: 0 10px 30px -10px rgba(240, 185, 11, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.st-btn--gold:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -10px rgba(240, 185, 11, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.st-btn--line { border: 1px solid rgba(240, 185, 11, 0.55); color: var(--ink); background: rgba(12, 12, 14, 0.55); padding-inline-start: 16px; }
+.st-btn--line:hover { background: rgba(240, 185, 11, 0.1); }
+.st-btn:focus-visible, .st-more:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+
+/* Bottom: two rounded glass cards on the planet, then the scroll-down button. */
+.st-hero__cards { perspective: 1000px; margin: auto 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 520px)); gap: clamp(14px, 2vw, 28px); justify-content: center; inline-size: 100%; }
+.st-hero__card { display: grid; grid-template-columns: auto 1fr; gap: 18px; padding: clamp(16px, 2svh, 24px) 24px; align-items: center; }
+.st-hero__ic { display: grid; place-items: center; inline-size: 76px; aspect-ratio: 1; border-radius: 14px; color: var(--gold); background: linear-gradient(160deg, #23211B, #121110); border: 1px solid rgba(240, 185, 11, 0.22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.st-hero__ic svg { inline-size: 52%; block-size: auto; }
+.st-hero__cardtext { display: grid; gap: 6px; justify-items: start; }
+.st-hero__cardtext strong { font-size: 18px; }
+.st-hero__cardtext small { color: rgba(255, 255, 255, 0.72); font-size: 14.5px; line-height: 1.45; }
+.st-more { display: inline-flex; align-items: center; gap: 10px; margin-block-start: 4px; color: var(--gold); font-weight: 600; font-size: 15px; text-decoration: none; }
+.st-more svg { transition: transform 0.2s var(--ease-out); }
+.st-more:hover { color: #FFD43B; }
+.st-more:hover svg { transform: translateX(3px); }
+
+/* ---------- 2. Trade without limits ---------- */
+.st-ex { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+.st-ex__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; block-size: clamp(380px, 46vw, 540px); }
+.st-tall { position: relative; overflow: hidden; border-radius: 26px; border: 1px solid var(--line); background: radial-gradient(120% 80% at 50% 110%, rgba(240, 185, 11, 0.22), transparent 60%), var(--surface-1); }
+.st-tall__halo { position: absolute; inset: 18% -20% -30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(240, 185, 11, 0.35), transparent 70%); }
+.st-tall__globe { position: absolute; inline-size: 170%; aspect-ratio: 1; inset-inline-start: -35%; inset-block-start: 34%; }
+.st-tall--type { display: grid; align-content: center; }
+.st-type { margin: 0; display: grid; gap: 4px; font: 800 clamp(44px, 6vw, 92px)/0.9 var(--font-display); text-transform: uppercase; letter-spacing: -0.03em; white-space: nowrap; padding-inline-start: 18px; }
+.st-type__out { color: transparent; -webkit-text-stroke: 1.5px var(--gold); }
+.st-tall__arc { position: absolute; inset-block: 10% 10%; inset-inline-end: -40%; inline-size: 70%; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 40px rgba(240, 185, 11, 0.45), inset 0 0 30px rgba(240, 185, 11, 0.25); }
+.st-ex__copy { display: grid; gap: 18px; justify-items: start; }
+.st-ex__copy > .st-badge { justify-self: end; margin-block: -8px; }
+.st-grid { grid-column: 1 / -1; list-style: none; margin: clamp(24px, 4vw, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* Feature cards: clean dark glass cards like the step cards, a thin gold line icon on top, then title and text.
+   Hover: gold edge and glow, float and tilt (see .st-step/.st-feat below). The grid gives the perspective. */
+.st-grid { perspective: 1400px; }
+.st-feat { display: grid; gap: 10px; align-content: start; padding: 26px 24px; }
+.st-feat__ic { display: grid; place-items: center; inline-size: 48px; aspect-ratio: 1; margin-block-end: 6px; border-radius: 12px; color: var(--gold); border: 1px solid rgba(240, 185, 11, 0.28); background: rgba(240, 185, 11, 0.06); }
+.st-feat h3 { margin: 0; font-size: 18px; }
+.st-feat p { margin: 0; color: var(--ink-muted); font-size: 14.5px; line-height: 1.55; }
+
+/* ---------- 3. Steps ---------- */
+.st-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.st-step { padding: 26px 24px; display: grid; gap: 8px; }
+.st-step__num { font: 700 44px/1 var(--font-display); color: transparent; -webkit-text-stroke: 1px var(--gold); }
+.st-step h3 { margin: 0; font-size: 19px; }
+.st-step p { margin: 0; color: var(--ink-muted); font-size: 14.5px; line-height: 1.55; }
+/* Step cards on hover/focus: lift (the `translate` property, so it never fights the scroll `transform`), a gold
+   glow and gold edge that fade in (one pre-drawn layer, only its opacity changes), the number lights up gold, and
+   one light sweep runs across the card. They come in one after another on scroll (.st-rise with --i). */
+.st-step, .st-feat { position: relative; transition: translate 0.9s var(--st-ease); }
+/* Feature cards also tilt towards the pointer (home/tilt.tsx) while they float up; slow settle on leave. */
+.st-feat { rotate: var(--tx, 1) var(--ty, 0) 0 var(--ta, 0deg); transition: translate 0.9s var(--st-ease), rotate 1.2s var(--st-ease); }
+.st-feat[data-hover='true'] { transition: translate 0.9s var(--st-ease), rotate 0.6s var(--st-ease); }
+.st-feat .st-feat__ic { transition: border-color 0.9s var(--st-ease), box-shadow 0.9s var(--st-ease), color 0.9s var(--st-ease); }
+.st-feat:is(:hover, :focus-within) .st-feat__ic { border-color: rgba(248, 209, 47, 0.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 26px -6px rgba(240, 185, 11, 0.6); }
+.st-step::before, .st-feat::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+  border: 1px solid rgba(248, 209, 47, 0.6); box-shadow: 0 0 0 1px rgba(248, 209, 47, 0.12), 0 18px 50px -16px rgba(240, 185, 11, 0.5), inset 0 0 40px -18px rgba(240, 185, 11, 0.45);
+  transition: opacity 0.9s var(--st-ease); }
+.st-step::after, .st-feat::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 170, 0.14) 50%, transparent 65%) 150% 0 / 250% 100% no-repeat; }
+.st-step__num { transition: color 0.9s var(--st-ease), scale 0.9s var(--st-ease), text-shadow 0.9s var(--st-ease); transform-origin: 0 100%; }
+.st-step:is(:hover, :focus-within) { translate: 0 -5px; }
+.st-feat:is(:hover, :focus-within) { translate: 0 -10px; }
+.st-step:is(:hover, :focus-within)::before, .st-feat:is(:hover, :focus-within)::before { opacity: 1; }
+.st-step:is(:hover, :focus-within)::after, .st-feat:is(:hover, :focus-within)::after { opacity: 1; animation: st-sweep 1.8s var(--st-ease) both; }
+.st-step:is(:hover, :focus-within) .st-step__num { color: var(--gold); scale: 1.08; text-shadow: 0 0 22px rgba(240, 185, 11, 0.55); }
+@keyframes st-sweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .st-step, .st-feat, .st-step__num { transition: none; } .st-step:is(:hover, :focus-within), .st-feat:is(:hover, :focus-within) { translate: none; } .st-step:is(:hover, :focus-within)::after, .st-feat:is(:hover, :focus-within)::after { animation: none; opacity: 0; } }
+
+/* ---------- 4. Phone over a golden sky ---------- */
+.st-app { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.8fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-block-end: 24px; }
+.st-app__copy { display: grid; gap: 16px; justify-items: start; }
+.st-app__markets { margin: 0; display: flex; align-items: center; gap: 12px; color: var(--ink-muted); font-size: 14px; }
+.st-stack { display: inline-flex; }
+.st-stack .h-coin { border-radius: 50%; box-shadow: 0 0 0 2px var(--ground); }
+.st-stack .h-coin + .h-coin { margin-inline-start: -8px; }
+.st-phone { position: relative; margin: 0; inline-size: 270px; aspect-ratio: 9 / 19; padding: 10px; border-radius: 44px; background: linear-gradient(160deg, #3a3a3e, #121214 40%, #2a2a2e); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 90px -30px rgba(0, 0, 0, 0.9), 0 0 60px -20px rgba(240, 185, 11, 0.4); }
+.st-phone::before { content: ''; position: absolute; inset-block-start: 20px; inset-inline-start: 50%; inline-size: 84px; block-size: 22px; border-radius: 12px; background: #050505; transform: translateX(-50%); z-index: 1; }
+.st-phone__screen { position: relative; block-size: 100%; border-radius: 34px; overflow: hidden; padding: 52px 16px 16px; display: grid; align-content: start; gap: 10px; background: radial-gradient(120% 60% at 50% 0, rgba(240, 185, 11, 0.22), transparent 60%), #0c0d0f; color: #fff; }
+.st-phone__top { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.st-phone__top .mark { inline-size: 28px; block-size: 20px; }
+.st-phone__label { margin: 6px 0 0; font-size: 11px; color: rgba(255, 255, 255, 0.55); text-transform: uppercase; letter-spacing: 0.08em; }
+.st-phone__bal { margin: 0; font-size: 26px; font-weight: 700; }
+.st-phone__chart { inline-size: 100%; block-size: 76px; }
+.st-phone__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; font-weight: 700; }
+.st-phone__btns span { padding: 9px; border-radius: 12px; text-align: center; background: rgba(255, 255, 255, 0.08); }
+.st-phone__btns .st-phone__btn--gold { background: var(--gold); color: #0C0D0F; }
+.st-phone__rows { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 12px; }
+.st-phone__rows li { display: grid; grid-template-columns: auto 1fr 44px; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+.st-phone__rows i { block-size: 14px; border-radius: 4px; background: linear-gradient(90deg, transparent, rgba(240, 185, 11, 0.5)); }
+/* The 3D phone (home/phone3d.tsx): drag sideways to turn it and see the back. Body thickness comes from stacked
+   rounded slices; front and back faces sit on either side and hide their back faces. Only the body's transform moves. */
+.st-phone3d__wrap { display: grid; justify-items: center; gap: 16px; }
+.st-phone3d { margin: 0; perspective: 1600px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; outline: none; border-radius: 48px; }
+.st-phone3d:focus-visible { outline: 2px solid var(--gold); outline-offset: 10px; }
+.st-phone3d[data-drag='true'] { cursor: grabbing; }
+.st-phone3d__body { position: relative; inline-size: 270px; aspect-ratio: 9 / 19; transform-style: preserve-3d; transform: rotateX(6deg) rotateY(-16deg); will-change: transform; }
+.st-phone3d__slice { position: absolute; inset: 0; border-radius: 44px; background: linear-gradient(90deg, #5a5a60, #1c1c1f 18%, #2a2a2e 82%, #6a6a70); }
+.st-phone3d__front { position: absolute; inset: 0; inline-size: auto; transform: translateZ(7px); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.st-phone3d__back { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-radius: 44px;
+  transform: rotateY(180deg) translateZ(7px); -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  background: radial-gradient(120% 70% at 25% 0, rgba(240, 185, 11, 0.16), transparent 60%), linear-gradient(160deg, #2c2c31, #131315 45%, #222226);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 0 0 7px #1b1b1e, inset 0 0 0 8px rgba(255, 255, 255, 0.06), 0 40px 90px -30px rgba(0, 0, 0, 0.9); }
+.st-phone3d__cam { position: absolute; inset-block-start: 20px; inset-inline-start: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 12px;
+  inline-size: 108px; aspect-ratio: 1; border-radius: 30px; background: linear-gradient(145deg, #3a3a40, #18181b);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 18px -6px rgba(0, 0, 0, 0.7); }
+.st-phone3d__cam i { border-radius: 50%; background: radial-gradient(circle at 36% 32%, #8aa0c8 0 7%, #1a2236 22%, #07080c 52%, #000 70%);
+  box-shadow: 0 0 0 3px #26262a, 0 0 0 4px rgba(255, 255, 255, 0.16), inset 0 0 6px rgba(0, 0, 0, 0.9); }
+.st-phone3d__cam b { align-self: center; justify-self: center; inline-size: 34%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #FFF6D8, #E8C76A 55%, #6b5a2a); box-shadow: 0 0 0 2px #26262a; }
+.st-phone3d__back .st-phone3d__crest.mark { inline-size: 120px; block-size: 31px; opacity: 0.92; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
+.st-phone3d__word { font: 700 13px/1 var(--font-display); letter-spacing: 0.32em; text-transform: uppercase; color: rgba(255, 236, 170, 0.75); }
+.st-app__card { padding: 18px 20px; display: grid; gap: 4px; align-self: start; margin-block-start: 12%; max-inline-size: 260px; }
+.st-app__card small { color: var(--ink-muted); font-size: 12.5px; }
+.st-app__pulse { position: absolute; inset-block-start: 18px; inset-inline-end: 18px; inline-size: 8px; aspect-ratio: 1; border-radius: 50%; background: var(--buy, #2EBD85); box-shadow: 0 0 0 0 rgba(46, 189, 133, 0.6); animation: st-pulse 2s infinite; }
+@keyframes st-pulse { 70% { box-shadow: 0 0 0 10px rgba(46, 189, 133, 0); } 100% { box-shadow: 0 0 0 0 rgba(46, 189, 133, 0); } }
+
+/* ---------- 5. Safety ---------- */
+.st-safe__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-inline-size: 900px; margin-inline: auto; }
+.st-safe__list { perspective: 1400px; }
+.st-safe__list li { display: flex; align-items: center; gap: 14px; padding: 18px 20px; font-size: 15.5px; }
+.st-safe__ic { flex: none; display: grid; place-items: center; inline-size: 36px; aspect-ratio: 1; border-radius: 10px; color: var(--gold); border: 1px solid rgba(240, 185, 11, 0.28); background: rgba(240, 185, 11, 0.06); }
+.st-safe__ic svg { display: block; }
+.st-safe__ic path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+/* Safety cards on hover/focus: the same feel as the step and feature cards (float up, tilt to the pointer via
+   home/tilt.tsx, gold edge and glow, one light sweep), and the gold check draws itself again with a soft pulse. */
+.st-safe__item { position: relative; rotate: var(--tx, 1) var(--ty, 0) 0 var(--ta, 0deg); transition: translate 0.9s var(--st-ease), rotate 1.2s var(--st-ease); }
+.st-safe__item[data-hover='true'] { transition: translate 0.9s var(--st-ease), rotate 0.6s var(--st-ease); }
+.st-safe__item::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+  border: 1px solid rgba(248, 209, 47, 0.6); box-shadow: 0 0 0 1px rgba(248, 209, 47, 0.12), 0 18px 50px -16px rgba(240, 185, 11, 0.5), inset 0 0 40px -18px rgba(240, 185, 11, 0.45);
+  transition: opacity 0.9s var(--st-ease); }
+.st-safe__item::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 170, 0.14) 50%, transparent 65%) 150% 0 / 250% 100% no-repeat; }
+.st-safe__item .st-safe__ic { transition: border-color 0.9s var(--st-ease), box-shadow 0.9s var(--st-ease), background-color 0.9s var(--st-ease); }
+.st-safe__item:is(:hover, :focus-within) { translate: 0 -8px; }
+.st-safe__item:is(:hover, :focus-within)::before { opacity: 1; }
+.st-safe__item:is(:hover, :focus-within)::after { opacity: 1; animation: st-sweep 1.8s var(--st-ease) both; }
+.st-safe__item:is(:hover, :focus-within) .st-safe__ic { border-color: rgba(248, 209, 47, 0.6); background-color: rgba(240, 185, 11, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 26px -6px rgba(240, 185, 11, 0.6); animation: st-check-pulse 1.6s var(--st-ease) 0.5s both; }
+.st-safe__item:is(:hover, :focus-within) .st-safe__ic path { animation: st-check-draw 0.9s var(--st-ease) both; }
+@keyframes st-check-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes st-check-pulse { 0%, 100% { scale: 1; } 40% { scale: 1.12; } }
+@media (prefers-reduced-motion: reduce) {
+  .st-safe__item, .st-safe__item .st-safe__ic { transition: none; }
+  .st-safe__item:is(:hover, :focus-within) { translate: none; }
+  .st-safe__item:is(:hover, :focus-within)::after { animation: none; opacity: 0; }
+  .st-safe__item:is(:hover, :focus-within) .st-safe__ic, .st-safe__item:is(:hover, :focus-within) .st-safe__ic path { animation: none; }
+}
+
+/* ---------- 6. Ending ---------- */
+.st-end { display: grid; justify-items: center; align-content: center; gap: clamp(20px, 3vw, 40px); min-block-size: 70vh; text-align: center; }
+/* Closing section: the big outlined HELOGEN sits centred on its own line (sized to fit the screen), the heading,
+   text and buttons below it, so nothing overlaps. */
+.st-end .st-word { justify-self: center; max-inline-size: 100%; font-size: clamp(64px, 15vw, 250px); text-align: center; }
+.st-end__copy { display: grid; gap: 16px; justify-items: center; }
+.st-end__ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-block-start: 8px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .st { --hz: 62svh; }
+  .st-earth { --es: 170vw; }
+      .st-ex { grid-template-columns: 1fr; }
+  .st-app { grid-template-columns: 1fr auto; }
+  .st-app__card { display: none; }
+}
+@media (max-width: 720px) {
+  .st { --hz: 60svh; }
+  .st-earth { --es: 230vw; }
+  .st-hero__cards { grid-template-columns: 1fr; margin-block-start: 36px; }
+    .st-hero__card { padding: 16px 18px; }
+  .st-hero__ic { inline-size: 60px; }
+  .st-btn { flex: 1 1 auto; }
+  .st-ex__cards { block-size: 300px; }
+  .st-grid, .st-steps, .st-safe__list { grid-template-columns: 1fr; }
+  .st-app { grid-template-columns: 1fr; justify-items: center; }
+  .st-app__copy { justify-items: center; text-align: center; }
+  .st-phone3d__body { inline-size: 230px; }
+  .st-ex__copy > .st-badge { justify-self: start; }
+}
+
+/* ---------- Scroll story (motion) ---------- */
+/* Only transform and opacity are animated (the compositor does them without layout or paint), so scrolling stays
+   smooth. No blur, letter-spacing or custom-property animation. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The Earth rises from the hero's horizon to the middle of the screen during the first screen of scrolling. */
+    .st-earth { animation: st-earth-rise linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+
+    /* The hero stays pinned for a while and zooms back as the story moves on. */
+    .st-hero { block-size: 140svh; view-timeline: --st-hero block; }
+    .st-hero + .st-sec { margin-block-start: -40svh; }
+    .st-hero__stage { position: sticky; inset-block-start: 0; animation: st-hero-out linear both; animation-timeline: --st-hero; animation-range: contain 0% contain 100%; }
+        .st-hero__card { animation: st-card-up linear both; animation-timeline: --st-hero; animation-range: contain calc(10% + var(--i) * 8%) contain 60%; }
+
+    /* Everything else comes in softly as it enters, cards one after another. */
+    .st-rise { animation: st-rise cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-timeline: view(); animation-range: entry calc(0% + var(--i, 0) * 8%) cover calc(32% + var(--i, 0) * 6%); }
+    .st-type { animation: st-type-slide linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .st-tall__arc { animation: st-arc linear both; animation-timeline: view(); animation-range: cover 10% cover 90%; }
+    .st-phone3d__wrap { animation: st-phone-up linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+        .st-end .st-word { animation: st-word-end linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+  }
+}
+@keyframes st-earth-rise { from { transform: translate3d(var(--ex, 0px), calc(var(--ey) - 4%), 0); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); } to { transform: translate3d(0, calc(50svh - 50%), 0) scale(0.46); opacity: 0.7; } }
+@keyframes st-hero-out { 0%, 35% { transform: none; opacity: 1; } 100% { transform: scale(0.9) translateY(-4%); opacity: 0; } }
+@keyframes st-card-up { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+@keyframes st-rise { from { opacity: 0; transform: translateY(36px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes st-type-slide { from { transform: translateX(30%); } to { transform: translateX(-35%); } }
+@keyframes st-arc { from { transform: translateX(30%) rotate(-8deg); } to { transform: translateX(-10%) rotate(6deg); } }
+@keyframes st-phone-up { from { transform: translateY(32%) scale(0.92); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@keyframes st-word-end { from { transform: scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Light effects (weak device): keep the story, drop the blur and glass work. */
+[data-fx='lite'] .st-glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface-1); }
+@media (prefers-reduced-motion: reduce) {
+  .st-badge__ring, .st-app__pulse { animation: none; }
+}
+
+/* ---------- Navbar (story home): no frame; crest + "Helogen Trader" as the logo ---------- */
+/* Fixed flush to the top of the page (no gap above). Transparent over the hero; once scrolled a full-width dark bar
+   with a thin gold line under it fades in (no backdrop blur: it would be redrawn every scrolled frame). */
+.st .hm-nav, [data-scrolled='true'] .st .hm-nav { padding: 0 clamp(12px, 3vw, 40px); background: transparent; box-shadow: none;
+  transition: background-color 0.6s var(--st-ease), box-shadow 0.6s var(--st-ease); }
+[data-scrolled='true'] .st .hm-nav, .st .hm-nav[data-open='true'] { background: rgba(8, 8, 9, 0.9); box-shadow: inset 0 -1px 0 rgba(240, 185, 11, 0.18), 0 18px 40px -24px rgba(0, 0, 0, 0.9); }
+.st .hm-nav__inner, [data-scrolled='true'] .st .hm-nav__inner, .st .hm-nav[data-open='true'] .hm-nav__inner { max-inline-size: 1600px; min-block-size: 72px; padding: 6px 8px; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.st .hm-logo { font-size: 21px; }
+.st .hm-logo .mark { inline-size: 44px; block-size: 32px; }
+.st .hm-nav__links a { font-size: 16px; padding-inline: 20px; }
+.st .hm-nav__signin { font-size: 16px; }
+.st .hm-nav__open { min-block-size: 46px; padding-inline: 20px; border-radius: 10px; font-size: 15px; gap: 8px; }

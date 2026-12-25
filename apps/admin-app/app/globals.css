@@ -1,0 +1,208 @@
+/* Base styles. All values come from tokens.css (generated from the Helogen design system). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background: var(--grad-page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  -webkit-font-smoothing: antialiased;
+}
+[data-theme='light'] body { background: var(--ground); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Staff sign-in pages (components/staff-auth.tsx; owner, 2026-12-15): the trader sign-in's split card in the staff
+   panel's slate look. The green panel is the same gradient as the trader sign-in and carries the white wordmark;
+   the form sits on a slate panel with the slate buttons and inputs (flat, one green accent, no glow). */
+.muted { color: var(--ink-muted); }
+.staff-auth { min-block-size: 100vh; display: grid; place-items: center; padding: clamp(16px, 4vw, 48px); background: var(--ground); color: var(--ink); }
+.staff-auth__card {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  inline-size: 100%; max-inline-size: 1080px; min-block-size: min(620px, calc(100vh - 2 * clamp(16px, 4vw, 48px)));
+  border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface-1);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.6);
+}
+.staff-auth__panel {
+  display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: clamp(28px, 5vw, 64px);
+  color: var(--on-brand); background: linear-gradient(180deg, #4CAF7D 0%, #3A9868 45%, #1D6644 100%);
+}
+.staff-auth__logo { display: block; inline-size: min(220px, 70%); block-size: auto; }
+.staff-auth__sub { margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; }
+.staff-auth__points { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; line-height: 20px; }
+.staff-auth__points li { display: flex; align-items: baseline; gap: 10px; }
+.staff-auth__points li::before { content: ''; flex: none; inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; transform: translateY(-2px); }
+.staff-auth__form { justify-content: center; gap: var(--space-4); padding: clamp(28px, 5vw, 56px); }
+.staff-auth__form h1 { margin: 0; font: 600 26px/32px var(--font-sans); letter-spacing: 0; color: var(--ink); }
+.staff-auth__form > .muted { margin: 0; font-size: 14px; line-height: 20px; }
+.staff-auth__form details summary { cursor: pointer; }
+.staff-auth__or { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ink-faint); font-size: 12px; }
+.staff-auth__or::before, .staff-auth__or::after { content: ''; flex: 1; border-block-start: 1px solid var(--line); }
+[data-brand='trader'] .staff-auth .h-btn { border-radius: var(--radius-md); font-weight: 600; letter-spacing: 0; transition: background-color var(--t-ui), border-color var(--t-ui), color var(--t-ui); }
+[data-brand='trader'] .staff-auth .h-btn:active:not(:disabled) { transform: none; filter: brightness(0.94); }
+[data-brand='trader'] .staff-auth .h-btn--primary { box-shadow: none; }
+[data-brand='trader'] .staff-auth .h-btn--primary::after { display: none; }
+[data-brand='trader'] .staff-auth .h-btn--primary:hover:not(:disabled) { box-shadow: none; background: var(--brand-hover); }
+[data-brand='trader'] .staff-auth .h-btn--secondary { background: var(--surface-2); border-color: transparent; color: var(--ink); }
+[data-brand='trader'] .staff-auth .h-btn--secondary:hover:not(:disabled) { background: var(--surface-3); border-color: transparent; }
+.staff-auth :is(input, select, textarea):not([type='checkbox']):not([type='radio']) { background-color: var(--ground-2); border-color: var(--line-strong); border-radius: var(--radius-md); }
+.staff-auth :is(input, select, textarea):not([type='checkbox']):not([type='radio']):focus { border-color: var(--brand); outline: none; box-shadow: none; }
+.staff-auth :is(a, button, summary):focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.staff-auth a:not(.h-btn) { color: var(--brand); }
+@media (max-width: 820px) {
+  .staff-auth__card { grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
+  .staff-auth__panel { gap: 12px; padding-block: 28px; }
+  .staff-auth__points { display: none; }
+}
+/* The Helogen wordmark (final logo, owner 2026-12-15), a sharp vector at every screen size:
+   the side menu, sign-in, home, Admin CMS. */
+.mark, .h-brand__mark {
+  display: inline-block; inline-size: 100px; block-size: 26px; flex: none;
+  background: url('/brand/helogen-logo.svg') left center / contain no-repeat;
+  border-radius: 0; box-shadow: none;
+}
+/* Final Helogen wordmark (owner, 2026-12-15): the logo itself says the name, so the name text next to it stays only for
+   screen readers, and in the collapsed side menu only the "H" of the wordmark shows. */
+.h-brand__name, .hm-logo__word, .hm-logo__dot, .tm-logo > span:not(.h-brand__mark), .st-phone__top .mark + span, .st-phone3d__word {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.auth__brand, .hm-foot__logo { font-size: 0; }
+.h-app[data-collapsed='true'] .h-brand__mark { inline-size: 22px; background-size: auto 100%; background-position: left center; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Staff portals in the trader dashboard frame (owner, 2026-12-12) and its slate look (owner, 2026-12-15: the staff
+   panel wears the same theme as the trader dashboard, which is final). Frame, menu, top bar, cards, buttons, inputs
+   and the slate colours come from @helogen/ui (ui.css, trader.css, slate.css); this file sets the staff pages'
+   own pieces (headings, tables, numbers) to the same calm, dense rules: compact titles, one green accent,
+   flat panels, tabular numbers. */
+body:has(.h-app[data-look='slate']) { background: var(--ground); }
+.h-app__content > h1 { margin: 0; font: 600 var(--page-title-size, 22px)/28px var(--font-sans); letter-spacing: 0; color: var(--ink); }
+.h-app__content > h1 + .small { margin: calc(var(--space-2) - var(--layout-gap, var(--space-6))) 0 0; max-inline-size: 72ch; font-size: 13px; line-height: 20px; }
+.h-app__content h2 { letter-spacing: 0; }
+.h-app__content a:not(.h-btn) { color: var(--brand); text-underline-offset: 3px; }
+.h-app__content a:not(.h-btn):hover { color: var(--brand-hover); }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+.small { font-size: 13px; color: var(--ink-muted); }
+.break { word-break: break-all; display: block; margin-block-start: var(--space-2); }
+/* Staff tables: the same as the trader dashboard's tables (small upper-case heads, compact rows, a quiet hover). */
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.tbl th, .tbl td { text-align: start; padding: 10px 12px; border-block-end: 1px solid var(--line); vertical-align: top; }
+.tbl th { position: sticky; inset-block-start: 0; padding-block: 9px; color: var(--ink-faint); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: var(--table-head-bg, var(--surface-2)); }
+.tbl th:first-child { border-start-start-radius: var(--radius-sm, 4px); }
+.tbl th:last-child { border-start-end-radius: var(--radius-sm, 4px); }
+.tbl tbody tr { transition: background-color var(--t-ui, 120ms ease-out); }
+.tbl tbody tr:hover { background: var(--table-hover, var(--surface-2)); }
+.tbl tbody tr:last-child td { border-block-end: 0; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-4); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
+.kv dt { color: var(--ink-muted); }
+.kv dd { margin: 0; }
+.inline-form { display: inline-flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.inline-form input[type=text] { min-width: min(220px, 100%); }
+.big { font: 700 28px/36px var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: 0; margin: 0; color: var(--ink); }
+.num { font-family: var(--font-sans); }
+
+/* Phase 9: ticket threads, notes, text areas */
+.h-textarea { padding-block: var(--space-2); min-block-size: 96px; resize: vertical; line-height: 1.5; font-weight: 400; }
+.thread { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); max-block-size: 60vh; overflow-y: auto; }
+.thread__msg { padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-1); max-inline-size: 80%; }
+.thread__msg--me { align-self: flex-end; background: var(--surface-2); }
+.thread__msg--note { border-style: dashed; border-color: var(--warning); }
+.thread__body { white-space: pre-wrap; overflow-wrap: anywhere; margin-block-start: 4px; }
+.check { display: flex; gap: var(--space-2); align-items: center; font-size: 14px; }
+
+/* Layout guards for every staff page (2026-12-12 sweep). Wide tables scroll inside their card instead of spilling
+   out of it; column heads, buttons and status pills keep to one line; action cells stay real table cells (a flex
+   td dropped out of the table grid and broke the row lines). */
+.h-app__content .h-card:has(.tbl) { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.tbl th { white-space: nowrap; }
+.tbl td.stack { display: table-cell; }
+.tbl td.stack > * { display: flex; inline-size: fit-content; }
+.tbl td.stack > * + * { margin-block-start: var(--space-2); }
+.h-app__content .h-btn, .h-app__content .h-pill { white-space: nowrap; }
+.h-app__content code, .tbl .break { overflow-wrap: anywhere; word-break: break-all; }
+/* A card opened from an "Edit" link scrolls to just below the sticky top bar. */
+.h-app__content .h-card { scroll-margin-block-start: 88px; }
+/* Raw details (JSON) in a table cell break anywhere instead of stretching the table. */
+.tbl td.json { overflow-wrap: anywhere; min-inline-size: 220px; }
+
+/* Alignment pass (2026-12-13, screenshot review of every staff page at 1440, 768 and 390 px).
+   Short values never break inside: amounts, dates, ids and codes stay on one line. */
+.nowrap, .tbl td.num, .tbl td .num { white-space: nowrap; }
+/* Tables with many columns keep room for their words and scroll sideways inside their card on small screens,
+   instead of squeezing a column to one word (or one character) per line. */
+.tbl:has(> thead th:nth-child(4)) { min-inline-size: 560px; }
+.tbl:has(> thead th:nth-child(6)) { min-inline-size: 760px; }
+/* Text in a row lines up on one baseline, also next to a button, an input or a pill in the same row. */
+.tbl td { vertical-align: baseline; }
+.tbl td > .break:first-child { margin-block-start: 0; }
+/* One even header band: an opaque tone, so neighbouring cells do not show a seam where they overlap. */
+.tbl th { background: var(--table-head-bg, var(--surface-2)); }
+/* A wide table shows a soft shade on the side that has more columns (browsers with scroll timelines). */
+@supports (animation-timeline: scroll(self inline)) {
+  .h-app__content .h-card:has(.tbl) { animation: tbl-more linear both; animation-timeline: scroll(self inline); }
+  @keyframes tbl-more {
+    from { box-shadow: inset -28px 0 22px -22px rgba(0, 0, 0, 0.75); }
+    50% { box-shadow: inset 28px 0 22px -22px rgba(0, 0, 0, 0.75), inset -28px 0 22px -22px rgba(0, 0, 0, 0.75); }
+    to { box-shadow: inset 28px 0 22px -22px rgba(0, 0, 0, 0.75); }
+  }
+}
+/* A labelled field and its button line up on the field's bottom edge (not on the label). */
+.inline-form { align-items: flex-end; }
+.inline-form > .h-banner { flex-basis: 100%; }
+.form-actions { align-self: end; }
+/* Groups of check boxes: the same rounded line and spacing as the fields around them. */
+.h-app__content fieldset { margin: 0; min-inline-size: 0; padding: var(--space-3) var(--space-4) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); font: inherit; }
+.h-app__content legend { padding-inline: var(--space-2); font-size: 13px; color: var(--ink-muted); }
+.h-app__content input[type=checkbox], .h-app__content input[type=radio] { inline-size: 18px; block-size: 18px; margin: 0; flex: none; accent-color: var(--brand); }
+/* Link lists (content sections): no bullets, the count kept apart from its name. */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.list > li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); min-block-size: 36px; padding-block: var(--space-1); border-block-end: 1px solid var(--line); }
+.list > li:last-child { border-block-end: 0; }
+/* Paragraphs directly in the page grid take their spacing from the grid only. */
+.h-app__content > p { margin: 0; }
+/* Filter links (support, tickets): real tap targets in one wrapping row, no loose separators. */
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; }
+.filters a { display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); text-decoration: none; font-size: 13px; }
+.filters a[aria-current='page'] { border-color: var(--brand); color: var(--ink); background: color-mix(in srgb, var(--brand) 14%, transparent); }
+.filters a:not([aria-current='page']) { color: var(--ink-muted); }
+.filters a:not([aria-current='page']):hover { color: var(--ink); border-color: var(--line-strong); }
+/* A page with a section list beside the main card: side by side on wide screens, stacked on small ones. */
+.side-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+@media (max-width: 1000px) { .side-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Four short fields in a row on wide screens (their columns line up with a .grid-2 below), two on tablets. */
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .grid-4 { grid-template-columns: minmax(0, 1fr); } }
+/* A search box that takes the free width of its card (the whole placeholder stays readable). */
+.inline-form--wide { display: flex; }
+.inline-form--wide > .h-input { flex: 1 1 320px; min-inline-size: 0; }
+/* Cards inside one form keep the same distance as cards on the page. */
+.h-app__content > form.stack:has(> .h-card) { gap: var(--layout-gap, var(--space-6)); }
+
+/* API integrations: every group's table uses the same column widths, so the columns line up down the page. */
+.h-app__content .tbl.tbl--int { table-layout: fixed; min-inline-size: 1000px; }
+.tbl--int th:nth-child(1) { inline-size: 19%; }
+.tbl--int th:nth-child(2) { inline-size: 21%; }
+.tbl--int th:nth-child(3) { inline-size: 60px; }
+.tbl--int th:nth-child(4) { inline-size: 140px; }
+.tbl--int th:nth-child(6) { inline-size: 172px; }
+.tbl--int td { overflow-wrap: anywhere; }
+.tbl--int td .num { white-space: normal; }
+
+/* Customer controls (owner, 2026-12-15): each change opens from one short line, so the customer page stays calm. */
+details.ctl { margin-block: 6px; }
+details.ctl > summary { cursor: pointer; inline-size: fit-content; padding-block: 4px; color: var(--brand); font: 600 13px/20px var(--font-sans); list-style: none; }
+details.ctl > summary::-webkit-details-marker { display: none; }
+details.ctl > summary::before { content: '›'; display: inline-block; inline-size: 10px; margin-inline-end: 4px; transition: transform var(--t-ui, 120ms) ease; }
+details.ctl[open] > summary::before { transform: rotate(90deg); }
+details.ctl[open] { padding: 8px 12px 12px; border: 1px solid var(--line); border-radius: var(--radius-md, 6px); background: var(--surface-2); }
+details.ctl > summary:focus-visible { outline: none; border-radius: 4px; box-shadow: var(--focus-ring); }
+@media (prefers-reduced-motion: reduce) { details.ctl > summary::before { transition: none; } }

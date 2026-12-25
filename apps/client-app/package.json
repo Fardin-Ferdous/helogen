@@ -1,0 +1,34 @@
+{
+  "name": "@helogen/client-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@helogen/accounts": "0.1.0",
+    "@helogen/config": "0.1.0",
+    "@helogen/content": "0.1.0",
+    "@helogen/design-tokens": "0.1.0",
+    "@helogen/flags": "0.1.0",
+    "@helogen/identity": "0.1.0",
+    "@helogen/insight": "0.1.0",
+    "@helogen/kyc": "0.1.0",
+    "@helogen/market": "0.1.0",
+    "@helogen/money": "0.1.0",
+    "@helogen/security": "0.1.0",
+    "@helogen/social": "0.1.0",
+    "@helogen/support": "0.1.0",
+    "@helogen/trading": "0.1.0",
+    "@helogen/ui": "0.1.0",
+    "firebase": "12.19.0",
+    "next": "16.5.1",
+    "pg": "8.16.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  }
+}

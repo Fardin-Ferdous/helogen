@@ -1,0 +1,18 @@
+{
+  "name": "@helogen/social",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "tsx --test --test-concurrency=3 test/*.test.ts"
+  },
+  "dependencies": {
+    "@helogen/accounts": "0.1.0",
+    "@helogen/identity": "0.1.0",
+    "@helogen/insight": "0.1.0",
+    "@helogen/money": "0.1.0"
+  }
+}

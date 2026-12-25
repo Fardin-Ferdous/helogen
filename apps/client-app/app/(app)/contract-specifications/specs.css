@@ -1,0 +1,5 @@
+/* Contract specifications: the wide table scrolls inside its own frame instead of widening the page. */
+.cs-page, .cs-page .h-card, .cs-page .stack, .cs-page .stack > * { min-inline-size: 0; max-inline-size: 100%; }
+.cs-page button.seg__item { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.cs-page button.seg__item:not([aria-current]) { background: none; }
+.cs-page .mkt-sym .small { white-space: nowrap; }

@@ -1,0 +1,392 @@
+/* Home page "One platform. Every market." dealing board (home/market-cards.tsx).
+   One board, not five cards: a 12-column grid of desks laid like bricks (7:5 over 5:7), ruled by hairlines, with small
+   gold registration marks where the rules meet. Each desk reads its market its own way (two-way tickets, rate sheet,
+   ledgers). Numbers line up on the decimal sign across a ledger (subgrid columns). Only colour and opacity change on
+   hover; price updates never move the layout. No backdrop blur (it makes scrolling stutter over the moving canvases). */
+
+.st-head:has(#st-every-title) .st-lead { text-wrap: balance; max-inline-size: 62ch; }
+#st-every-title { text-wrap: balance; }
+/* The lead breaks between its sentences, never inside the first one */
+@media (min-width: 720px) { .st-lead__s { display: inline-block; } }
+
+.mk {
+  --mk-rule: var(--line);
+  --mk-hair: rgba(255, 214, 102, 0.09);
+  --mk-mark: rgba(240, 185, 11, 0.6);
+  --mk-dim: color-mix(in srgb, var(--ink) 70%, transparent);
+  position: relative; list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 98%, transparent), color-mix(in srgb, var(--surface-1) 98%, transparent));
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+}
+/* Where the globe's gold light catches the board: a lit top edge and a faint glow under it */
+.mk::before {
+  content: ''; position: absolute; inset-block-start: -1px; inset-inline: 28px; block-size: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(240, 185, 11, 0.35) 22%, rgba(248, 209, 47, 0.8) 50%, rgba(240, 185, 11, 0.35) 78%, transparent);
+}
+.mk::after {
+  content: ''; position: absolute; inset-block-start: 0; inset-inline: 18%; block-size: 150px; pointer-events: none;
+  background: radial-gradient(60% 100% at 50% 0, rgba(240, 185, 11, 0.075), transparent 70%);
+}
+[data-fx='lite'] .mk { background: var(--surface-1); }
+/* The board is tall: it is fully in before its first desk is read (the shared rise ends much later on a phone) */
+.mk.st-rise { animation-range: entry 0% entry 40%; }
+.mk > li { position: relative; min-inline-size: 0; }
+
+/* ---------- status line ---------- */
+.mk-status {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px;
+  min-block-size: 42px; padding: 0 24px; border-block-end: 1px solid var(--mk-rule);
+  font: 400 13px/1.3 var(--font-sans); color: var(--ink-muted);
+}
+.mk-status p { margin: 0; display: inline-flex; align-items: center; gap: 8px; }
+.mk-msg { text-wrap: pretty; }
+.mk-msg.is-warn { color: var(--ink); }
+.mk-warn { flex: none; color: var(--warning); }
+.mk-ring, .mk-dot { flex: none; inline-size: 6px; block-size: 6px; border-radius: 50%; border: 1px solid var(--ink-muted); }
+.mk-dot.is-on { border-color: var(--buy); background: var(--buy); box-shadow: 0 0 0 3px color-mix(in srgb, var(--buy) 18%, transparent); }
+.mk-open { font-variant-numeric: tabular-nums; }
+
+/* ---------- the brick grid ---------- */
+.mk-desk { display: grid; grid-template-rows: auto 1fr auto; padding: 20px 24px 16px; }
+.mk-desk--forex { grid-column: 1 / 8; }
+.mk-desk--crypto { grid-column: 8 / 13; border-inline-start: 1px solid var(--mk-rule); }
+.mk-desk--stocks { grid-column: 1 / 6; border-block-start: 1px solid var(--mk-rule); }
+.mk-desk--commodities { grid-column: 6 / 13; border-block-start: 1px solid var(--mk-rule); border-inline-start: 1px solid var(--mk-rule); }
+.mk-idx { grid-column: 1 / 7; border-block-start: 1px solid var(--mk-rule); }
+.mk-legal { grid-column: 7 / 13; border-block-start: 1px solid var(--mk-rule); }
+
+/* Registration marks on the rule joints: a 9 px gold cross centred on the 1 px rules */
+.mk-desk--crypto::before, .mk-desk--crypto::after, .mk-desk--commodities::before, .mk-desk--commodities::after,
+.mk-desk--stocks::before, .mk-desk--stocks::after {
+  content: ''; position: absolute; z-index: 1; inline-size: 9px; block-size: 9px; inset-inline-start: -5px; pointer-events: none;
+  background:
+    linear-gradient(var(--mk-mark), var(--mk-mark)) center / 1px 9px no-repeat,
+    linear-gradient(var(--mk-mark), var(--mk-mark)) center / 9px 1px no-repeat;
+}
+.mk-desk--crypto::before, .mk-desk--commodities::before, .mk-desk--stocks::before { inset-block-start: -5px; }
+.mk-desk--crypto::after, .mk-desk--commodities::after, .mk-desk--stocks::after { inset-block-end: -5px; }
+.mk-desk--stocks::before, .mk-desk--stocks::after { display: none; }
+
+/* ---------- desk head and foot ---------- */
+.mk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-block-size: 32px; }
+.mk-title { display: inline-flex; align-items: baseline; gap: 10px; min-inline-size: 0; }
+.mk-name { margin: 0; font: 600 20px/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--ink); }
+.mk-count { font: 400 13px/1.2 var(--font-sans); color: var(--ink-muted); white-space: nowrap; }
+.mk-pill.lm-state { margin-inline-start: auto; padding: 4px 10px; font-size: 12px; }
+.mk-pill.is-hidden { visibility: hidden; }
+.mk-pill--sk { margin-inline-start: auto; inline-size: 96px; block-size: 26px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); animation: mk-pulse 1.4s ease-in-out infinite alternate; }
+
+.mk-body { display: grid; min-block-size: 0; margin-block-start: 14px; }
+.mk-foot {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 16px;
+  margin-block-start: 12px; padding-block-start: 12px; min-block-size: 32px; border-block-start: 1px solid var(--mk-hair);
+  font: 400 12.5px/1.4 var(--font-sans); color: var(--ink-muted);
+}
+.mk-when { position: relative; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+
+/* ---------- split desks (tickets beside a ledger) ---------- */
+.mk-split { display: grid; grid-template-columns: 256px minmax(0, 1fr); column-gap: 24px; min-inline-size: 0; }
+.mk-desk--commodities .mk-split { grid-template-columns: 272px minmax(0, 1fr); }
+.mk-tcol { display: grid; grid-template-rows: auto 1fr; min-inline-size: 0; }
+.mk-sub, .mk-cols {
+  margin: 0; min-block-size: 24px; padding-block-end: 6px; border-block-end: 1px solid var(--mk-hair);
+  font: 500 12px/1.3 var(--font-sans); color: var(--ink-muted);
+}
+.mk-sub { display: flex; align-items: flex-end; }
+
+/* ---------- ledgers: one subgrid so every decimal sign lines up ---------- */
+.mk-led {
+  --px: 15px; --rmin: 40px; --rmax: 44px; --int: 3ch; --frac: 3ch; --gap: 16px;
+  display: grid; grid-template-columns: minmax(min-content, 1fr) auto auto auto auto; grid-template-rows: auto 1fr; min-inline-size: 0;
+}
+.mk-led--forex { --rmin: 38px; --rmax: 48px; --frac: 6ch; }
+.mk-led--crypto { --px: 17px; --rmin: 52px; --rmax: 66px; --int: 6ch; --frac: 5ch; grid-template-columns: minmax(max-content, 1fr) auto auto auto auto; }
+.mk-id__t > .mk-tag { justify-self: start; margin-block-start: 1px; }
+.mk-led--energy { --rmin: 48px; --rmax: 66px; --int: 2ch; --frac: 4ch; --gap: 12px; }
+:lang(bn) .mk-led { --int-k: 1.15; }
+
+.mk-cols { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: last baseline; }
+.mk-cols__px { grid-column: 2 / 4; text-align: end; padding-inline-start: var(--gap); }
+.mk-cols__c { grid-column: 4; text-align: end; padding-inline-start: var(--gap); text-wrap: balance; }
+.mk-cols__b.is-hidden { visibility: hidden; }
+.mk-cols__b { grid-column: 5; text-align: center; padding-inline-start: var(--gap); font: 500 11.5px/1.3 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.mk-list {
+  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid;
+  grid-template-rows: repeat(var(--rows), minmax(var(--rmin), var(--rmax))) minmax(var(--rmin), 1fr); align-content: start;
+  list-style: none; margin: 0; padding: 0;
+}
+.mk-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; border-block-end: 1px solid rgba(255, 255, 255, 0.045); }
+.mk-list > .mk-row:nth-last-child(2) { border-block-end: 0; }
+
+.mk-id { grid-column: 1; display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+.mk-id > .h-coin, .mk-id > .lm-mark { flex: none; }
+.mk-id__t { display: grid; gap: 2px; min-inline-size: 0; }
+.mk-id__sym { font: 600 14px/1.2 var(--font-sans); color: var(--ink); white-space: nowrap; }
+/* One-line names: a state tag moves under the name when the column is tight, so it never pushes the prices out */
+:is(.mk-led--forex, .mk-led--energy) .mk-id { flex-wrap: wrap; row-gap: 2px; }
+.mk-id__q { font-weight: 400; color: var(--ink-muted); }
+.mk-id__nm { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12.5px/1.3 var(--font-sans); color: var(--ink-muted); }
+.mk-id__t--stock { display: flex; align-items: baseline; gap: 10px; }
+.mk-id__tick { flex: none; min-inline-size: 5ch; font: 600 13.5px/1.2 var(--font-mono); letter-spacing: 0.02em; color: var(--ink); }
+.mk-id__t--stock .mk-id__nm { font-size: 13px; }
+.mk-led--energy .mk-id { gap: 10px; }
+.mk-id__lead { flex: none; white-space: nowrap; font: 500 14px/1.3 var(--font-sans); color: var(--ink); }
+
+.mk-i, .mk-f { font: 500 var(--px)/1.2 var(--font-mono); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); white-space: nowrap; }
+.mk-i { grid-column: 2; justify-self: end; padding-inline-start: var(--gap); min-inline-size: calc(var(--int) * var(--int-k, 1) + var(--gap)); text-align: end; }
+.mk-f { grid-column: 3; justify-self: start; min-inline-size: calc(var(--frac) * var(--int-k, 1)); }
+.mk-led--forex .mk-i { grid-column: 2 / 4; min-inline-size: calc(7ch * var(--int-k, 1) + var(--gap)); }
+.mk-led--forex .mk-f { display: none; }
+/* Closed markets: last prices in softer ink, so the open market is the brightest thing on the board */
+.mk-row[data-st='closed'] :is(.mk-i, .mk-f), .mk-tkt[data-st='closed'] :is(.mk-pip, .mk-full),
+.mk.is-frozen :is(.mk-i, .mk-f, .mk-pip, .mk-full) { color: var(--mk-dim); }
+.mk.is-frozen :is(.mk-c.is-up, .mk-c.is-down, .mk-b__f), .mk-row[data-st='closed'] .mk-b__f { opacity: 0.55; }
+.mk.is-failed :is(.mk-i, .mk-f) { color: var(--ink-muted); }
+.mk-c { grid-column: 4; justify-self: end; padding-inline-start: var(--gap); min-inline-size: calc(7ch + var(--gap)); text-align: end; font: 500 13px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-muted); white-space: nowrap; }
+.mk-na { grid-column: 2 / -1; grid-row: 1; justify-self: end; display: inline-flex; align-items: center; gap: 8px; padding-inline-start: var(--gap); font: 500 12px/1.2 var(--font-sans); color: var(--ink-muted); white-space: nowrap; }
+
+.mk-tag { display: inline-flex; align-items: center; gap: 6px; flex: none; font: 500 11.5px/1 var(--font-sans); color: var(--ink-muted); white-space: nowrap; }
+.mk-tag i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--ink-muted); }
+.mk-tag--live i { background: var(--buy); }
+.mk-tag--delayed i { background: var(--warning); }
+
+/* Change bar: zero tick in the middle, up to the right in buy colour, down to the left in sell colour */
+.mk-b {
+  grid-column: 5; position: relative; inline-size: 60px; block-size: 12px; margin-inline-start: var(--gap);
+  background: linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16)) left center / 1px 6px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16)) right center / 1px 6px no-repeat;
+}
+.mk-b.is-empty { background: none; }
+.mk-b.is-empty::before, .mk-b.is-empty::after { visibility: hidden; }
+.mk-b::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 50%; inline-size: 1px; background: rgba(255, 255, 255, 0.22); }
+.mk-b::after { content: ''; position: absolute; inset-block-start: 50%; inset-inline: 0; block-size: 1px; background: rgba(255, 255, 255, 0.05); }
+.mk-led--energy .mk-b { inline-size: 40px; }
+.mk-b__f { position: absolute; z-index: 1; inset-block-start: 50%; block-size: 4px; margin-block-start: -2px; inline-size: calc(var(--m, 0) * 50%); }
+.mk-b__f:is(.is-up, .is-down) { min-inline-size: 2px; }
+.mk-b__f.is-up { inset-inline-start: calc(50% + 1px); border-radius: 0 2px 2px 0; background: color-mix(in srgb, var(--buy) 85%, transparent); }
+.mk-b__f.is-down { inset-inline-end: 50%; border-radius: 2px 0 0 2px; background: color-mix(in srgb, var(--sell) 85%, transparent); }
+.mk-b__f.is-cap::after { content: ''; position: absolute; inset-block: -2px; inline-size: 1px; background: currentColor; }
+.mk-b__f.is-up.is-cap::after { inset-inline-end: 0; }
+.mk-b__f.is-down.is-cap::after { inset-inline-start: 0; }
+
+.mk-go { grid-column: 1 / -1; align-self: end; justify-self: start; }
+.mk-go__a.st-pill { padding: 8px 16px; min-block-size: 36px; font-size: 13.5px; white-space: nowrap; cursor: pointer; }
+
+/* ---------- two-way tickets (forex majors, gold, silver) ---------- */
+.mk-tkts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-rows: repeat(var(--n), minmax(104px, 1fr)); gap: 10px; }
+.mk-tkt {
+  position: relative; display: grid; grid-template-rows: auto 1fr; row-gap: 8px; min-inline-size: 0; padding: 12px 14px;
+  border-radius: 10px; border: 1px solid var(--line); background: rgba(240, 185, 11, 0.04);
+}
+.mk-tkt__top { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+.mk-tkt__top > .lm-pair, .mk-tkt__top > .lm-mark { flex: none; }
+.mk-tkt .lm-pair__b { z-index: 2; inset: 50% 0 0 50%; }
+.mk-tkt__sym { font: 600 14px/1.2 var(--font-sans); color: var(--ink); white-space: nowrap; }
+.mk-tkt__nm { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12.5px/1.2 var(--font-sans); color: var(--ink-muted); }
+.mk-tkt__top .mk-c { margin-inline-start: auto; padding: 0; min-inline-size: 0; font-size: 12.5px; }
+
+.mk-tkt__ba { align-self: center; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; column-gap: 8px; }
+.mk-side { position: relative; display: grid; gap: 3px; min-inline-size: 0; }
+.mk-side--ask { justify-items: end; text-align: end; }
+.mk-side__l { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+/* Bid and ask labels as in the market view above: red and green stay for direction only */
+.mk-side__lab { font: 500 11.5px/1.2 var(--font-sans); color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+:lang(bn) .mk-side__lab { font-size: 12px; letter-spacing: 0; }
+.mk-big { position: relative; font: 500 13px/1.2 var(--font-mono); color: var(--ink-muted); }
+.mk-side__p { display: inline-flex; align-items: flex-start; line-height: 1; white-space: nowrap; }
+.mk-pip { position: relative; font: 600 40px/1 var(--font-mono); letter-spacing: -0.03em; color: var(--ink); }
+.mk-pt { font: 500 17px/1 var(--font-mono); color: var(--ink-muted); padding-block-start: 3px; margin-inline-start: 1px; }
+.mk-full { position: relative; font: 600 17px/1.15 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.mk-full.is-none { color: var(--ink-muted); }
+:lang(bn) .mk-tkt--metal .mk-full { font-size: 15px; }
+.mk-spr {
+  display: grid; place-content: center; justify-items: center; gap: 1px; min-inline-size: 48px; block-size: 40px; padding-inline: 6px;
+  border-radius: 6px; border: 1px solid rgba(240, 185, 11, 0.35); background: rgba(240, 185, 11, 0.06);
+}
+.mk-spr .num { position: relative; font: 600 13px/1.1 var(--font-mono); color: var(--gold-soft); }
+.mk-spr small { font: 500 11px/1.2 var(--font-sans); color: var(--ink-muted); }
+:lang(bn) .mk-spr small { font-size: 12px; }
+/* The gold spread box is for open markets; a closed or stopped market's spread is shown plainly */
+.mk-tkt:not([data-st='live']) .mk-spr, .mk.is-frozen .mk-spr { border-color: var(--line); background: none; }
+.mk-tkt:not([data-st='live']) .mk-spr .num, .mk.is-frozen .mk-spr .num { color: var(--ink-muted); }
+.mk-tkt__one { align-self: center; display: grid; justify-items: center; align-content: center; gap: 4px; }
+/* The fallback block keeps the two-way block's height, so the board does not move when prices return. */
+.mk-tkt:not(.mk-tkt--metal) :is(.mk-tkt__ba, .mk-tkt__one) { min-block-size: 60px; }
+.mk-tkt--metal :is(.mk-tkt__ba, .mk-tkt__one) { min-block-size: 48px; }
+.mk-tkt__one small { font: 500 11px/1.2 var(--font-sans); color: var(--ink-muted); }
+.mk-tkt__one .num { font: 600 28px/1.1 var(--font-mono); color: var(--ink); }
+.mk-tkt__one .num.is-none { color: var(--ink-muted); }
+
+/* ---------- indices ---------- */
+.mk-idx { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; min-block-size: 58px; padding: 14px 24px; }
+.mk-idx .mk-name { font-size: 16px; }
+.mk-idx p { margin: 0; display: inline-flex; align-items: baseline; gap: 10px; font: 400 13.5px/1.5 var(--font-sans); color: var(--ink-muted); text-wrap: pretty; }
+.mk-legal { display: flex; align-items: center; justify-content: flex-end; min-block-size: 58px; padding: 14px 24px; }
+.mk-legal p { margin: 0; text-align: end; text-wrap: balance; font: 400 12.5px/1.5 var(--font-sans); color: var(--ink-muted); }
+.mk-idx .mk-ring { inline-size: 7px; block-size: 7px; align-self: flex-start; margin-block-start: 0.6em; }
+
+
+/* ---------- loading: real line boxes, the text hidden under a soft block ---------- */
+.mk-sk, .mk-row.is-sk :is(.mk-i, .mk-f, .mk-c) { position: relative; color: transparent !important; }
+.mk-sk::before, .mk-row.is-sk :is(.mk-i, .mk-f, .mk-c)::before {
+  content: ''; position: absolute; inset-inline: 0; inset-block: 20%; border-radius: 4px; background: rgba(255, 255, 255, 0.07);
+  animation: mk-pulse 1.4s ease-in-out infinite alternate;
+}
+.mk-row.is-sk :is(.mk-i, .mk-c)::before { inset-inline-start: var(--gap); }
+.mk-row.is-sk .mk-i::before { border-radius: 4px 0 0 4px; }
+.mk-row.is-sk .mk-f::before { inset-inline-start: -1px; border-radius: 0 4px 4px 0; }
+.mk-led--forex .mk-row.is-sk .mk-i::before { border-radius: 4px; }
+.mk-tkt.is-sk .mk-pt { color: transparent; }
+@keyframes mk-pulse { from { opacity: 0.45; } to { opacity: 0.9; } }
+
+/* ---------- a moved price: a 2 px line flashes under it (never on first data, closed or frozen markets) ---------- */
+.mk-row { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .mk-row[data-tick]::after, .mk-side[data-tick]::after {
+    content: ''; position: absolute; block-size: 2px; border-radius: 1px; background: var(--buy); pointer-events: none;
+    animation: mk-tick 0.9s ease-out both;
+  }
+  .mk-row[data-tick]::after { grid-column: 2 / 4; grid-row: 1; inset-inline: var(--gap) 0; inset-block-end: 6px; }
+  .mk-side[data-tick]::after { inset-inline: 0; inset-block-end: -5px; }
+  .mk-row[data-tick='down']::after, .mk-side[data-tick='down']::after { background: var(--sell); }
+}
+@keyframes mk-tick { 0% { opacity: 0; } 15% { opacity: 0.9; } 100% { opacity: 0; } }
+
+/* The lit edge draws itself once as the board comes in (scroll-driven, where supported) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mk::before { transform-origin: 50% 50%; animation: mk-rim linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+    .mk-desk::before, .mk-desk::after { animation: mk-mark linear both; animation-timeline: view(); animation-range: entry 25% cover 35%; }
+  }
+}
+@keyframes mk-rim { from { transform: scaleX(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mk-mark { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mk-sk::before, .mk-row.is-sk :is(.mk-i, .mk-f, .mk-c)::before, .mk-pill--sk { animation: none; opacity: 0.6; }
+}
+
+@media (min-width: 720px) {
+  .mk-sub, .mk-cols { min-block-size: calc(2 * 1.3em + 6px); }
+}
+@media (min-width: 1180px) {
+  .mk-idx { flex-wrap: nowrap; }
+  .mk-idx p { min-inline-size: 0; }
+}
+@media (min-width: 1280px) {
+  .mk-led:not(.mk-led--energy) .mk-b { inline-size: 72px; }
+}
+
+/* ---------- tablet: forex and commodities full width, crypto and stocks side by side ---------- */
+@media (max-width: 1179px) {
+  .mk-status, .mk-idx, .mk-legal { padding-inline: 20px; }
+  .mk-desk { padding: 20px; }
+  .mk-desk--forex, .mk-desk--commodities { grid-column: 1 / -1; }
+  .mk-desk--crypto { grid-column: 1 / 7; border-inline-start: 0; border-block-start: 1px solid var(--mk-rule); }
+  .mk-desk--stocks { grid-column: 7 / 13; border-inline-start: 1px solid var(--mk-rule); }
+  .mk-desk--commodities { border-inline-start: 0; }
+  .mk-desk--crypto::before, .mk-desk--crypto::after, .mk-desk--commodities::before, .mk-desk--commodities::after { display: none; }
+  .mk-desk--stocks::before, .mk-desk--stocks::after { display: block; }
+  .mk-split { grid-template-columns: 260px minmax(0, 1fr); column-gap: 20px; }
+  .mk-desk--commodities .mk-split { grid-template-columns: 284px minmax(0, 1fr); }
+  .mk-led--crypto { --px: 15px; }
+  .mk-led--crypto .mk-id > .h-coin { inline-size: 28px; block-size: 28px; }
+  .mk-led--stocks { --rmin: 52px; --rmax: 60px; }
+  .mk-id__t--stock { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px; }
+  .mk-id__t--stock > .mk-id__nm { grid-column: 1 / -1; grid-row: 2; }
+  .mk-id__t--stock > .mk-tag { grid-row: 1; justify-self: start; }
+  .mk-idx, .mk-legal { grid-column: 1 / -1; }
+  .mk-legal { justify-content: flex-start; min-block-size: 0; padding-block: 0 16px; border-block-start: 0; }
+  .mk-legal p { text-align: start; }
+  .mk-idx { padding-block-end: 8px; min-block-size: 50px; }
+}
+@media (min-width: 720px) and (max-width: 1179px) {
+  /* The full-width rate sheet and energy ledger: prices stay near their names and the bars take the spare width */
+  .mk-led--forex, .mk-led--energy { grid-template-columns: minmax(min-content, 12rem) auto auto auto minmax(calc(60px + var(--gap)), 1fr); }
+  :is(.mk-led--forex, .mk-led--energy) .mk-b { inline-size: auto; justify-self: stretch; max-inline-size: 240px; }
+  :is(.mk-led--forex, .mk-led--energy) .mk-cols__b { justify-self: start; inline-size: min(100%, calc(240px + var(--gap))); }
+  /* The quote currency is in the price head, so each coin keeps room for its number */
+  .mk-led--crypto .mk-id__q { display: none; }
+}
+@media (min-width: 1180px) {
+  .mk-led--crypto .mk-id__q { display: none; }
+}
+@media (min-width: 720px) and (max-width: 959px) {
+  :is(.mk-led--crypto, .mk-led--stocks) :is(.mk-b, .mk-cols__b) { display: none; }
+  :is(.mk-led--crypto, .mk-led--stocks) { --gap: 12px; }
+}
+
+/* ---------- phone: one column of desks; ledgers become a two-column grid of cells ---------- */
+@media (max-width: 719px) {
+  .mk { border-radius: 16px; }
+  .mk::before { inset-inline: 20px; }
+  .mk-status { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-block-size: 58px; padding: 8px 16px; }
+  .mk-desk { padding: 16px; }
+  .mk-desk--crypto, .mk-desk--stocks { grid-column: 1 / -1; border-inline-start: 0; border-block-start: 1px solid var(--mk-rule); }
+  .mk-desk--stocks::before, .mk-desk--stocks::after { display: none; }
+  .mk-idx { padding: 14px 16px; }
+  .mk-name { font-size: 18px; }
+  .mk-split, .mk-desk--commodities .mk-split { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .mk-tkts { grid-template-rows: repeat(var(--n), minmax(96px, auto)); }
+  .mk-pip { font-size: 34px; }
+  .mk-pt { font-size: 14px; }
+  .mk-tkt:not(.mk-tkt--metal) :is(.mk-tkt__ba, .mk-tkt__one) { min-block-size: 54px; }
+
+  .mk-led { grid-template-columns: minmax(0, 1fr); }
+  .mk-cols { display: flex; justify-content: space-between; }
+  .mk-cols :is(.mk-cols__px, .mk-cols__b) { display: none; }
+  .mk-cols__c { padding: 0; }
+  .mk-list { grid-column: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(60px, auto); }
+  .mk-led--crypto .mk-list { grid-auto-rows: minmax(76px, auto); }
+  .mk-led--stocks .mk-list { grid-auto-rows: minmax(70px, auto); }
+  .mk-row {
+    grid-column: auto; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; align-items: baseline;
+    row-gap: 6px; padding-block: 10px; border-block-end: 1px solid var(--mk-hair);
+  }
+  .mk-list > :nth-child(odd) { padding-inline: 0 12px; border-inline-end: 1px solid var(--mk-hair); }
+  .mk-list > :nth-child(even) { padding-inline: 12px 0; }
+  .mk-list > :nth-last-child(-n + 2) { border-block-end: 0; }
+  .mk-list > .mk-row:nth-last-child(2) { border-block-end: 0; }
+  .mk-id { grid-column: 1 / -1; grid-row: 1; align-self: center; gap: 10px; }
+  .mk-i { grid-column: 1; grid-row: 2; padding: 0; min-inline-size: 0; }
+  .mk-f { grid-column: 2; grid-row: 2; min-inline-size: 0; }
+  .mk-c { grid-column: 3; grid-row: 2; padding: 0; min-inline-size: 0; font-size: 12px; }
+  .mk-na { grid-column: 1 / -1; grid-row: 2; justify-self: start; padding: 0; }
+  .mk-b { display: none; }
+  .mk-i, .mk-f { --px: 15px; }
+  .mk-led--crypto .mk-id > .h-coin { inline-size: 28px; block-size: 28px; }
+  .mk-id__t--stock { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px; }
+  .mk-id__t--stock > .mk-id__nm { grid-column: 1 / -1; grid-row: 2; }
+  .mk-id__t--stock > .mk-tag { grid-row: 1; justify-self: start; }
+  .mk-go { grid-column: auto; justify-self: center; }
+  .mk-go__a.st-pill { min-block-size: 44px; padding-inline: 12px; }
+  .mk-row.is-sk :is(.mk-i, .mk-c)::before { inset-inline-start: 0; }
+  .mk-led--forex .mk-i { grid-column: 1; min-inline-size: 0; }
+  .mk-go { align-self: center; }
+  .mk-idx { padding: 14px 16px 6px; }
+  .mk-legal { padding: 0 16px 14px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mk-row[data-tick]::after { grid-column: 1 / 3; grid-row: 2; inset-inline: 0; inset-block-end: 4px; }
+  }
+}
+@media (pointer: coarse) { .mk-go__a.st-pill { min-block-size: 44px; } }
+
+/* Very narrow phones: one market per line */
+@media (max-width: 379px) {
+  .mk-led .mk-list { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(48px, auto); }
+  .mk-list > :nth-child(n) { padding-inline: 0; border-inline-end: 0; border-block-end: 1px solid var(--mk-hair); }
+  .mk-list > :last-child, .mk-list > .mk-row:nth-last-child(2) { border-block-end: 0; }
+  .mk-row { grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-rows: auto; column-gap: 0; align-items: center; }
+  .mk-count { display: none; }
+  .mk-id { grid-column: 1; grid-row: 1; }
+  .mk-i { grid-column: 2; grid-row: 1; padding-inline-start: 10px; }
+  .mk-f { grid-column: 3; grid-row: 1; }
+  .mk-c { grid-column: 4; grid-row: 1; padding-inline-start: 10px; }
+  .mk-na { grid-column: 2 / -1; grid-row: 1; justify-self: end; padding-inline-start: 10px; }
+  .mk-led--forex .mk-i { grid-column: 2 / 4; }
+  .mk-go { justify-self: start; padding-block: 10px; }
+  .mk-led--crypto .mk-id__nm { display: none; }
+}

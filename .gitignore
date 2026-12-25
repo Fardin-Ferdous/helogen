@@ -1,0 +1,31 @@
+node_modules/
+.next/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+
+# Secrets never go in the repo (CLAUDE.md rule 5)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# Built gallery (rebuild with pnpm ui:gallery)
+packages/ui/gallery/dist/
+
+# Local run logs (may contain dev confirm links)
+logs/
+
+# Local encrypted ID documents (never in the repo)
+.data/
+
+# Firebase service-account keys are never used or committed (sign-in is checked with Google public keys).
+*firebase-adminsdk*.json
+*serviceAccount*.json

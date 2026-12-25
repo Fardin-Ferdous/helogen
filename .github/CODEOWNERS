@@ -1,0 +1,7 @@
+# Every change needs an owner review. Sensitive areas need the security owner too.
+*                       @Fardin-Ferdous
+/.github/               @Fardin-Ferdous
+/packages/security/     @Fardin-Ferdous
+/packages/flags/        @Fardin-Ferdous
+/apps/admin-app/            @Fardin-Ferdous
+/docs/02-threat-model.md   @Fardin-Ferdous

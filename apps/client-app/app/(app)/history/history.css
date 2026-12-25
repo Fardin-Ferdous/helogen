@@ -1,0 +1,56 @@
+/* Transaction history (owner's screenshots, 2026-12-13): pill filters with drop menus, a two-month calendar for a
+   custom range, support links top right, a centred empty state. Helogen black and gold; px gaps on purpose. */
+.page.th { gap: 0; }
+.th-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-block-end: 24px; }
+.th-head h1 { margin: 0; font-size: 34px; line-height: 1.15; }
+.th-links { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; }
+.th-links a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.th-links > span[aria-hidden] { color: var(--ink-muted); }
+.th-count { display: inline-grid; place-items: center; min-inline-size: 22px; block-size: 22px; padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: var(--ink); font-size: 12px; font-weight: 700; }
+
+.th-tools { position: relative; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-block-end: 28px; }
+.th-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+.th-pillwrap { position: relative; }
+.th-pill { appearance: none; display: inline-flex; align-items: center; gap: 8px; block-size: 40px; padding: 0 14px 0 16px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--ink); font: inherit; font-size: 15px; line-height: 1; white-space: nowrap; cursor: pointer; }
+.th-pill:hover { background: rgba(255, 255, 255, 0.09); }
+.th-pill.is-on { border-color: rgba(240, 185, 11, 0.45); background: rgba(240, 185, 11, 0.12); }
+.th-pill:focus-visible, .th-menu__item:focus-visible, .th-cal__d:focus-visible, .th-cal__nav:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.th-pill svg { flex: none; display: block; }
+.th-chev { color: var(--ink-muted); }
+
+.th-pop { position: absolute; z-index: 30; inset-block-start: calc(100% + 8px); inset-inline-start: 0; display: flex; align-items: flex-start; gap: 6px; }
+.th-menu { display: grid; min-inline-size: 210px; padding: 6px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); background: #19191b; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); max-block-size: min(70vh, 560px); overflow-y: auto; }
+.th-menu__item { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; block-size: 42px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; font-size: 15px; text-align: start; white-space: nowrap; cursor: pointer; }
+.th-menu__item:hover { background: rgba(255, 255, 255, 0.06); }
+.th-menu__item.is-on { background: rgba(255, 255, 255, 0.09); }
+.th-menu__item svg { color: var(--ink-muted); }
+
+.th-cals { position: relative; display: grid; grid-template-columns: 1fr 1fr; inline-size: 720px; max-inline-size: calc(100vw - 280px); padding: 20px 8px 36px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); background: #19191b; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+.th-cal { padding: 0 18px; }
+.th-cal + .th-cal { border-inline-start: 1px solid rgba(255, 255, 255, 0.08); }
+.th-cal__head { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; padding-block-end: 12px; border-block-end: 1px solid rgba(255, 255, 255, 0.12); text-align: center; font-size: 16px; }
+.th-cal__nav { appearance: none; display: inline-grid; place-items: center; inline-size: 34px; block-size: 34px; border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer; }
+button.th-cal__nav:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
+.th-cal__nav:disabled { opacity: 0.35; cursor: default; }
+.th-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 0; padding-block-start: 12px; text-align: center; }
+.th-cal__wd { font-size: 13px; color: var(--ink-muted); padding-block-end: 6px; }
+.th-cal__d { appearance: none; position: relative; block-size: 42px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
+.th-cal__d:hover:not(:disabled) { color: var(--brand); }
+.th-cal__d:disabled { color: var(--ink-muted); opacity: 0.45; cursor: default; }
+.th-cal__d.is-in { background: rgba(240, 185, 11, 0.14); }
+.th-cal__d.is-edge { background: var(--brand); color: #111; font-weight: 700; border-radius: 8px; }
+.th-cal__d.is-today::after { content: ''; position: absolute; inset-block-end: 4px; inset-inline-start: 50%; inline-size: 4px; block-size: 4px; margin-inline-start: -2px; border-radius: 50%; background: currentColor; }
+.th-cals__hint { position: absolute; inset-block-end: 10px; inset-inline-start: 26px; margin: 0; color: var(--ink-muted); }
+
+.th-csv { color: var(--brand); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.th-empty { display: grid; justify-items: center; gap: 10px; padding-block: 64px; text-align: center; }
+.th-empty svg { color: var(--ink-muted); margin-block-end: 6px; }
+.th-empty h2 { margin: 0; font-size: 26px; }
+.th-empty p { margin: 0 0 14px; color: var(--ink-muted); font-size: 16px; }
+.th-list { border-radius: 10px; }
+
+@media (max-width: 900px) {
+  .th-cals { grid-template-columns: 1fr; inline-size: min(360px, calc(100vw - 32px)); max-inline-size: none; }
+  .th-cal + .th-cal { border-inline-start: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.08); padding-block-start: 14px; margin-block-start: 8px; }
+  .th-pop { flex-direction: column; }
+}

@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    versioning-strategy: increase
+    groups:
+      next-react: { patterns: ["next", "react", "react-dom"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directories: ["/apps/client-app", "/apps/admin-app"]
+    schedule: { interval: weekly }

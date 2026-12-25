@@ -1,0 +1,133 @@
+/* Home page live market view (home/live-markets.tsx). Same dark glass and gold as the other home cards; candles use the
+   site's buy/sell colours (shared chart, app/_chart/price-chart.css). Only colour, border and opacity change on hover:
+   nothing here animates layout, so price updates never move the page. */
+
+.lm {
+  position: relative; display: grid; gap: 14px; min-inline-size: 0; padding: clamp(14px, 2vw, 22px);
+  border-radius: 22px; border: 1px solid transparent;
+  background:
+    linear-gradient(170deg, rgba(22, 22, 25, 0.96), rgba(10, 10, 12, 0.96)) padding-box,
+    linear-gradient(135deg, rgba(248, 209, 47, 0.55), rgba(240, 185, 11, 0.1) 30%, rgba(255, 255, 255, 0.06) 70%, rgba(248, 209, 47, 0.35)) border-box;
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+/* Top row: market tabs and the feed state */
+.lm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-inline-size: 0; }
+.lm-cats { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+  overflow-x: auto; scrollbar-width: none; min-inline-size: 0; }
+.lm-cats::-webkit-scrollbar { display: none; }
+.lm-cat { flex: none; min-block-size: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--ink-muted);
+  font: 600 13.5px var(--font-sans); cursor: pointer; transition: color var(--t-fast, 0.15s), background-color var(--t-fast, 0.15s); }
+.lm-cat:hover { color: var(--ink); }
+.lm-cat.is-on { background: var(--gold); color: #0C0D0F; }
+.lm-cat:focus-visible, .lm-chip:focus-visible, .lm-tb:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.lm-state { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line);
+  font: 600 12px var(--font-sans); color: var(--ink-muted); white-space: nowrap; }
+.lm-state i { inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--ink-faint); }
+.lm-state--live { color: var(--buy); border-color: color-mix(in srgb, var(--buy) 40%, transparent); }
+.lm-state--live i { background: var(--buy); box-shadow: 0 0 0 0 color-mix(in srgb, var(--buy) 60%, transparent); animation: lm-ping 2s ease-out infinite; }
+.lm-state--delayed { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 40%, transparent); }
+.lm-state--delayed i { background: var(--warning); }
+.lm-state--closed i { background: var(--ink-muted); }
+.lm-state--unavailable, .lm-state--nokey { color: var(--ink-faint); }
+@keyframes lm-ping { 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* Symbol chips: one row, scrolls sideways */
+.lm-syms { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  padding-block-end: 4px; min-inline-size: 0; scroll-snap-type: x proximity; }
+.lm-chip { flex: none; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+  min-inline-size: 148px; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025);
+  color: var(--ink); text-align: start; cursor: pointer; scroll-snap-align: start;
+  transition: border-color var(--t-fast, 0.15s), background-color var(--t-fast, 0.15s); }
+.lm-chip > :first-child { grid-row: 1 / 3; }
+.lm-chip:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.05); }
+.lm-chip.is-on { border-color: color-mix(in srgb, var(--gold) 70%, transparent); background: color-mix(in srgb, var(--gold) 8%, transparent); }
+.lm-chip__txt { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-inline-size: 0; }
+.lm-chip__txt strong { font-size: 13.5px; white-space: nowrap; }
+.lm-chip__txt small { font-size: 12.5px; color: var(--ink); }
+.lm-chip__chg { grid-column: 2; justify-self: end; font-size: 11.5px; color: var(--ink-muted); }
+.lm-chip--skel { block-size: 58px; cursor: default; background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03)) 0 0 / 200% 100%;
+  animation: lm-shine 1.4s linear infinite; }
+.is-up { color: var(--buy) !important; }
+.is-down { color: var(--sell) !important; }
+
+/* Text identity for markets without a checked logo (forex, metals, energy, stocks) */
+.lm-mark { display: inline-grid; place-items: center; flex: none; border-radius: 50%; border: 1px solid var(--line-strong);
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)); color: var(--ink);
+  font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.02em; line-height: 1; }
+
+/* Head: market, price, bid/ask */
+.lm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.lm-id { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+.lm-id p { margin: 0; }
+.lm-id__sym { font: 700 20px/1.2 var(--font-display); letter-spacing: -0.01em; }
+.lm-id__name { color: var(--ink-muted); font-size: 13px; }
+.lm-px p { margin: 0; }
+.lm-px__last { font-size: clamp(22px, 2.6vw, 30px); font-weight: 700; line-height: 1.1; }
+.lm-px__chg { font-size: 13px; color: var(--ink-muted); }
+.lm-px__chg small { color: var(--ink-muted); font-family: var(--font-sans); }
+.lm-ba { display: flex; gap: 22px; margin: 0 0 0 auto; }
+.lm-ba div { display: grid; gap: 2px; }
+.lm-ba dt { color: var(--ink-muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+.lm-ba dd { margin: 0; font-size: 14.5px; font-weight: 600; }
+
+/* Time frames and indicators */
+.lm-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-inline-size: 0; }
+.lm-tfs, .lm-inds { display: flex; gap: 4px; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+.lm-tfs::-webkit-scrollbar, .lm-inds::-webkit-scrollbar { display: none; }
+.lm-tb { flex: none; min-block-size: 32px; min-inline-size: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent; background: none;
+  color: var(--ink-muted); font: 600 12.5px var(--font-mono); cursor: pointer; transition: color var(--t-fast, 0.15s), background-color var(--t-fast, 0.15s), border-color var(--t-fast, 0.15s); }
+.lm-tb:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
+.lm-tb.is-on { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 8%, transparent); }
+
+/* Chart area: fixed height so price updates never shift the page */
+.lm-chart { position: relative; block-size: clamp(320px, 38vw, 460px); min-inline-size: 0; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--line); background: rgba(0, 0, 0, 0.35); }
+.lm-chart .ht-chart { block-size: 100%; }
+/* On touch screens one finger scrolls the page; two fingers zoom the chart. */
+.lm .ht-hit { touch-action: pan-y; }
+.lm-msg { display: grid; place-content: center; justify-items: center; gap: 14px; block-size: 100%; padding: 24px; text-align: center; }
+.lm-msg p { margin: 0; max-inline-size: 42ch; color: var(--ink-muted); font-size: 15px; line-height: 1.55; }
+.lm-msg .st-pill { cursor: pointer; font-family: var(--font-sans); }
+.lm-skel { display: flex; align-items: flex-end; gap: 3%; block-size: 100%; padding: 12% 6% 10%; }
+.lm-skel span { flex: 1; border-radius: 3px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04)) 0 0 / 200% 100%;
+  animation: lm-shine 1.4s linear infinite; }
+.lm-skel span:nth-child(1) { block-size: 40%; } .lm-skel span:nth-child(2) { block-size: 55%; } .lm-skel span:nth-child(3) { block-size: 48%; }
+.lm-skel span:nth-child(4) { block-size: 66%; } .lm-skel span:nth-child(5) { block-size: 58%; } .lm-skel span:nth-child(6) { block-size: 74%; }
+.lm-skel span:nth-child(7) { block-size: 62%; } .lm-skel span:nth-child(8) { block-size: 80%; }
+@keyframes lm-shine { to { background-position: -200% 0; } }
+
+.lm-notice { margin: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+  background: color-mix(in srgb, var(--warning) 8%, transparent); color: var(--ink); font-size: 13px; }
+
+/* Foot: source, time, note, the one action */
+.lm-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 16px; }
+.lm-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; color: var(--ink-muted); font-size: 12.5px; }
+.lm-note { grid-column: 1; margin: 0; color: var(--ink-faint); font-size: 12px; line-height: 1.5; }
+.lm-full { grid-column: 2; grid-row: 1 / 3; white-space: nowrap; }
+
+@media (hover: none) { .lm-hint { display: none; } }
+@media (max-width: 720px) {
+  .lm { border-radius: 18px; gap: 12px; }
+  .lm-top { flex-wrap: wrap; }
+  .lm-cats { flex: 1 1 100%; }
+  .lm-cat { flex: 1 0 auto; padding: 0 12px; }
+  .lm-ba { margin-inline-start: 0; inline-size: 100%; justify-content: space-between; }
+  .lm-tools { flex-direction: column; align-items: stretch; }
+  .lm-chart { block-size: 300px; }
+  .lm-foot { grid-template-columns: 1fr; }
+  .lm-full { grid-column: 1; grid-row: auto; justify-self: stretch; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-state--live i, .lm-chip--skel, .lm-skel span { animation: none; }
+}
+
+/* Small phones: the market tabs get a little tighter */
+@media (max-width: 460px) { .lm-cat { padding: 0 9px; font-size: 13px; } }
+
+/* Forex mark: base currency sign in front, quote currency sign behind */
+.lm-pair { position: relative; flex: none; display: inline-block; }
+.lm-pair > span { position: absolute; display: grid; place-items: center; border-radius: 50%; font-family: var(--font-sans); font-weight: 700; line-height: 1; }
+.lm-pair__a { inset: 0 18% 18% 0; z-index: 1; background: radial-gradient(circle at 30% 25%, #2a2a30, #18181b); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); color: var(--gold); }
+.lm-pair__b { inset: 40% 0 0 40%; background: #1f1f23; border: 1px solid var(--line-strong); color: var(--ink); box-shadow: 0 0 0 2px #121214; }

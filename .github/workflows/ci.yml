@@ -1,0 +1,135 @@
+# Every pull request and push to main must pass all jobs (see docs/04-github-branch-protection.md).
+# Action versions: Dependabot pins and updates them; replace tags with full commit SHAs on first run.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        # Throwaway database for the storage tests (no password: it only lives inside this CI run).
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: ci, POSTGRES_DB: ci, POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U ci" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run verify:phase0
+      - run: npm run verify:phase9   # runs the Phase 8, 7, 6, 5, 4, 3 and 2 gates too
+        env: { DATABASE_URL: 'postgres://ci@127.0.0.1:5432/ci', STRESS_OPS: '10000' }
+
+  ui-audit:
+    # Phase 1 gate: UI unit tests + browser accessibility audit (dark, light, RTL, Bangla, phone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify:phase1
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  policy:
+    # Offline layer: our own secret scanner + dependency policy (exact pins, no git deps, known-bad list)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - run: npx --yes tsx@4.23.12 packages/security/src/cli.ts all .
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - run: npm audit --audit-level=moderate
+      - uses: google/osv-scanner-action/osv-scanner-action@v2
+        with:
+          scan-args: |-
+            --lockfile=package-lock.json
+
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: github/codeql-action/init@v3
+        with: { languages: javascript-typescript, queries: security-extended }
+      - uses: github/codeql-action/analyze@v3
+
+  semgrep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: { image: semgrep/semgrep }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: semgrep scan --error --config p/typescript --config p/react --config p/nextjs --config p/secrets --config p/owasp-top-ten
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [test, typecheck]
+    strategy:
+      matrix: { app: [client-app, admin-app] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: docker build -f apps/${{ matrix.app }}/Dockerfile -t helogen-${{ matrix.app }}:ci .
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: helogen-${{ matrix.app }}:ci
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          ignore-unfixed: true

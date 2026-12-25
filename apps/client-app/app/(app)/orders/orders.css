@@ -1,0 +1,56 @@
+/* Order history (owner's screenshots, 2026-12-13): account list, Closed / Open toggle, date button with a range picker,
+   Download CSV on the right, and a quiet empty state. Helogen dark + gold. */
+.oh .page__head { margin-block-end: 16px; }
+.oh-bar { position: relative; z-index: 20; display: grid; gap: 28px; margin-block-end: 32px; }
+.oh-account { display: grid; gap: 8px; max-inline-size: 466px; }
+.oh-account__label { font-size: 14px; color: var(--ink); }
+.oh-select { position: relative; display: flex; align-items: center; block-size: 50px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.02); color: var(--ink); font-size: 16px; }
+.oh-select:focus-within { border-color: var(--brand); }
+.oh-select select { position: absolute; inset: 0; inline-size: 100%; opacity: 0; cursor: pointer; font: inherit; }
+.oh-select__shown { flex: 1; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oh-select__shown span { color: var(--ink-muted); }
+.oh-chev { flex: none; color: var(--ink-muted); }
+.oh-row { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.oh-toggle { display: inline-flex; padding: 4px; border-radius: 6px; border: 1px solid var(--line-strong); }
+.oh-toggle button { appearance: none; border: 0; border-radius: 4px; background: none; padding: 0 20px; block-size: 40px; color: var(--ink-muted); font: inherit; font-size: 16px; cursor: pointer; }
+.oh-toggle button:hover { color: var(--ink); }
+.oh-toggle button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
+.oh-date { position: relative; }
+.oh-date__btn { appearance: none; display: inline-flex; align-items: center; gap: 10px; block-size: 50px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--line-strong); background: none; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
+.oh-date__btn svg:first-child { color: var(--ink-muted); }
+.oh-date__btn:hover, .oh-date__btn[aria-expanded='true'] { border-color: var(--brand); }
+.oh-csv { margin-inline-start: auto; gap: 8px; }
+.oh-csv:disabled { opacity: 0.45; }
+.oh-toggle button:focus-visible, .oh-date__btn:focus-visible, .oh-pick button:focus-visible, .oh-pick select:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.oh-pick { position: absolute; z-index: 30; inset-block-start: calc(100% + 8px); inset-inline-start: 0; inline-size: 390px; max-inline-size: calc(100vw - 32px); padding: 24px 20px 20px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); background: #19191b; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+.oh-pick__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.oh-pick__title { margin: 0; color: var(--ink-muted); font-size: 15px; }
+.oh-pick__all { appearance: none; border: 0; background: none; color: var(--brand); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px; }
+.oh-pick__range { margin: 6px 0 14px; font-size: 22px; font-weight: 600; color: var(--ink-muted); }
+.oh-pick__range .is-on { color: var(--ink); }
+.oh-pick__nav { display: flex; align-items: center; justify-content: space-between; padding-block-end: 12px; border-block-end: 1px solid var(--line); }
+.oh-pick__month { position: relative; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+.oh-pick__month select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font: inherit; }
+.oh-pick__arrows { display: inline-flex; gap: 4px; }
+.oh-pick__arrows button { appearance: none; display: inline-grid; place-items: center; inline-size: 34px; block-size: 34px; border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer; }
+.oh-pick__arrows button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
+.oh-pick__arrows button:disabled { color: var(--ink-muted); opacity: 0.4; cursor: default; }
+.oh-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 0; padding-block: 14px 8px; text-align: center; }
+.oh-cal__wd { font-size: 13px; color: var(--ink-muted); padding-block-end: 8px; }
+.oh-cal__d { appearance: none; position: relative; block-size: 44px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; border-radius: 0; }
+.oh-cal__d:hover:not(:disabled) { color: var(--brand); }
+.oh-cal__d:disabled { color: var(--ink-muted); opacity: 0.45; cursor: default; }
+.oh-cal__d.is-in { background: rgba(240, 185, 11, 0.14); }
+.oh-cal__d.is-edge { background: var(--brand); color: #111; font-weight: 700; border-radius: 8px; }
+.oh-cal__d.is-edge:hover { color: #111; }
+.oh-cal__d.is-today::after { content: ''; position: absolute; inset-block-end: 5px; inset-inline-start: 50%; inline-size: 4px; block-size: 4px; margin-inline-start: -2px; border-radius: 50%; background: currentColor; }
+.oh-pick__foot { display: flex; justify-content: flex-end; gap: 10px; padding-block-start: 18px; }
+.oh-pick__foot .h-btn { min-inline-size: 100px; }
+
+.oh-empty { display: grid; justify-items: center; gap: 14px; padding: 120px 16px; text-align: center; color: var(--ink-muted); }
+.oh-empty p { margin: 0; color: var(--ink); font-size: 18px; }
+.oh-buy { color: var(--buy); }
+.oh-sell { color: var(--sell); }
+.oh-more { justify-content: center; margin-block-start: var(--space-4); }
+@media (max-width: 640px) { .oh-csv { margin-inline-start: 0; } .oh-row { gap: var(--space-3); } }

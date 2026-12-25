@@ -1,0 +1,17 @@
+{
+  "name": "@helogen/money",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./keccak": "./src/keccak.ts"
+  },
+  "scripts": {
+    "test": "tsx --test --test-concurrency=3 test/money.test.ts test/onchain.test.ts test/manual.test.ts test/migrations.test.ts test/payout.test.ts test/limits.test.ts test/fees.test.ts test/batches.test.ts test/history.test.ts test/planner.test.ts",
+    "test:stress": "tsx --test test/stress.test.ts"
+  },
+  "dependencies": {
+    "@helogen/identity": "0.1.0"
+  }
+}

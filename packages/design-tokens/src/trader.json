@@ -1,0 +1,189 @@
+{
+  "name": "Helogen Trader — Exchange",
+  "about": "Colour layer for the customer site only (apps/client-app). The Admin CMS keeps the base tokens. Owner's direction, 2026-12-07 (second pass): an exchange look — black grounds, charcoal panels, amber-gold accent with black text on gold buttons, green/red for up/down. Accent slots are named gold / gold-soft / glow-gold.",
+  "color": {
+    "ground": {
+      "dark": "#0C0D0F",
+      "light": "#FAFAFA"
+    },
+    "surface-1": {
+      "dark": "#131416",
+      "light": "#FFFFFF"
+    },
+    "surface-2": {
+      "dark": "#1A1B1E",
+      "light": "#F5F5F5"
+    },
+    "surface-3": {
+      "dark": "#25262C",
+      "light": "#EAECEF"
+    },
+    "line": {
+      "dark": "#25262C",
+      "light": "#EAECEF"
+    },
+    "line-strong": {
+      "dark": "#2B2D33",
+      "light": "#D5D8DC"
+    },
+    "ink": {
+      "dark": "#FFFFFF",
+      "light": "#1E2329"
+    },
+    "ink-muted": {
+      "dark": "#8E9099",
+      "light": "#5E6673"
+    },
+    "ink-faint": {
+      "dark": "#71737A",
+      "light": "#848E9C"
+    },
+    "brand": {
+      "dark": "#F0B90B",
+      "light": "#8A6100"
+    },
+    "brand-hover": {
+      "dark": "#F8D12F",
+      "light": "#6F4E00"
+    },
+    "on-brand": {
+      "dark": "#000000",
+      "light": "#FFFFFF"
+    },
+    "brand-soft": {
+      "dark": "#2A2410",
+      "light": "#FFF6D6"
+    },
+    "accent": {
+      "dark": "#F0B90B",
+      "light": "#8A6100"
+    },
+    "buy": {
+      "dark": "#0ABF7F",
+      "light": "#037A50"
+    },
+    "buy-soft": {
+      "dark": "#0C2A20",
+      "light": "#E2F5EC"
+    },
+    "sell": {
+      "dark": "#EB4747",
+      "light": "#C9283E"
+    },
+    "sell-soft": {
+      "dark": "#2E1416",
+      "light": "#FCE8EA"
+    },
+    "warning": {
+      "dark": "#F0B90B",
+      "light": "#8A6100"
+    },
+    "warning-soft": {
+      "dark": "#2A2410",
+      "light": "#FFF6D6"
+    },
+    "info": {
+      "dark": "#7FA7F5",
+      "light": "#1D4ED8"
+    },
+    "info-soft": {
+      "dark": "#141C2E",
+      "light": "#E8EFFD"
+    },
+    "chart-grid": {
+      "dark": "#1E1F23",
+      "light": "#EEF0F2"
+    },
+    "overlay": {
+      "dark": "rgba(0,0,0,0.72)",
+      "light": "rgba(30,35,41,0.40)"
+    },
+    "fill-start": {
+      "dark": "#F0B90B",
+      "light": "#F0B90B"
+    },
+    "fill-end": {
+      "dark": "#E0A800",
+      "light": "#E0A800"
+    },
+    "on-fill": {
+      "dark": "#000000",
+      "light": "#000000"
+    },
+    "card-top": {
+      "dark": "#151618",
+      "light": "#FFFFFF"
+    },
+    "card-bottom": {
+      "dark": "#121315",
+      "light": "#FCFCFC"
+    },
+    "hero-start": {
+      "dark": "#1C1A12",
+      "light": "#FFF8E1"
+    },
+    "hero-mid": {
+      "dark": "#141416",
+      "light": "#FFFBEF"
+    },
+    "hero-end": {
+      "dark": "#101113",
+      "light": "#FFFFFF"
+    },
+    "glow-indigo": {
+      "dark": "rgba(240,185,11,0.05)",
+      "light": "rgba(240,185,11,0.06)"
+    },
+    "glow-cyan": {
+      "dark": "rgba(255,255,255,0.03)",
+      "light": "rgba(0,0,0,0.03)"
+    },
+    "nav-active-start": {
+      "dark": "rgba(240,185,11,0.12)",
+      "light": "rgba(240,185,11,0.14)"
+    },
+    "ground-2": {
+      "dark": "#000000",
+      "light": "#FFFFFF"
+    },
+    "gold": {
+      "dark": "#F0B90B",
+      "light": "#8A6100"
+    },
+    "gold-soft": {
+      "dark": "#F8D12F",
+      "light": "#6F4E00"
+    },
+    "glass": {
+      "dark": "rgba(19,20,22,0.78)",
+      "light": "rgba(255,255,255,0.82)"
+    },
+    "glass-line": {
+      "dark": "rgba(255,255,255,0.06)",
+      "light": "rgba(30,35,41,0.08)"
+    },
+    "glow-gold": {
+      "dark": "rgba(240,185,11,0.28)",
+      "light": "rgba(240,185,11,0.22)"
+    }
+  },
+  "gradient": [
+    {
+      "name": "grad-text",
+      "value": "linear-gradient(100deg, var(--ink) 10%, var(--gold-soft) 45%, var(--gold) 70%, var(--ink) 95%)",
+      "usage": "Large display words only (hero, page titles). Never body text."
+    },
+    {
+      "name": "grad-border",
+      "value": "linear-gradient(135deg, rgba(240,185,11,0.35), rgba(255,255,255,0.04) 40%, rgba(255,255,255,0.04) 60%, rgba(240,185,11,0.20))",
+      "usage": "Hairline gradient border on highlighted cards."
+    }
+  ],
+  "type": {
+    "families": {
+      "sans": "var(--font-body), \"Inter\", system-ui, -apple-system, \"Segoe UI\", \"Noto Sans Bengali\", sans-serif",
+      "mono": "var(--font-code), \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, monospace",
+      "display": "var(--font-body), \"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    }
+  }
+}

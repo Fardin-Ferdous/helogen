@@ -1,0 +1,17 @@
+{
+  "name": "@helogen/market",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./timeframes": "./src/timeframes.ts",
+    "./frames": "./src/frames.ts"
+  },
+  "scripts": {
+    "test": "tsx --test --test-concurrency=3 test/*.test.ts"
+  },
+  "dependencies": {
+    "@helogen/accounts": "0.1.0"
+  }
+}

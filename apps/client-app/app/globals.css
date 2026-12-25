@@ -1,0 +1,321 @@
+/* Base styles. All values come from tokens.css (generated from the Helogen design system). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background: var(--grad-page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  -webkit-font-smoothing: antialiased;
+}
+[data-theme='light'] body { background: var(--ground); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.shell { min-height: 100vh; display: grid; place-items: center; padding: var(--space-6); }
+.card {
+  background: var(--grad-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  max-width: 420px;
+  width: 100%;
+}
+.card h1 { font-size: var(--text-h1-size); line-height: var(--text-h1-line); margin: var(--space-3) 0 var(--space-2); }
+.card p { margin: 0 0 var(--space-2); }
+.muted { color: var(--ink-muted); }
+/* The Helogen wordmark (final logo, owner 2026-12-15), a sharp vector at every screen size:
+   the side menu, sign-in, home, Admin CMS. */
+.mark, .h-brand__mark {
+  display: inline-block; inline-size: 100px; block-size: 26px; flex: none;
+  background: url('/brand/helogen-logo.svg') left center / contain no-repeat;
+  border-radius: 0; box-shadow: none;
+}
+/* Final Helogen wordmark (owner, 2026-12-15): the logo itself says the name, so the name text next to it stays only for
+   screen readers, and in the collapsed side menu only the "H" of the wordmark shows. */
+.h-brand__name, .hm-logo__word, .hm-logo__dot, .tm-logo > span:not(.h-brand__mark), .st-phone__top .mark + span, .st-phone3d__word {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.auth__brand, .hm-foot__logo { font-size: 0; }
+.h-app[data-collapsed='true'] .h-brand__mark { inline-size: 22px; background-size: auto 100%; background-position: left center; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------------- Sign-in pages ---------------- */
+.auth { min-height: 100vh; display: grid; place-items: center; padding: var(--space-6) var(--space-4); }
+.auth__card { inline-size: 100%; max-inline-size: 440px; background: var(--grad-card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-8) var(--space-6); }
+.auth__brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; margin-block-end: var(--space-6); color: var(--ink); text-decoration: none; }
+/* In the card's top row (brand + language) the row owns the spacing, so the language link sits on the brand's line. */
+.auth__card > .row > .auth__brand { margin-block-end: 0; }
+.auth__card > .row { margin-block-end: var(--space-6); }
+.auth h1 { font-size: var(--text-h2-size, 24px); line-height: 1.25; margin: 0 0 var(--space-1); }
+.auth__lead { color: var(--ink-muted); margin: 0 0 var(--space-6); }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+.row--between { justify-content: space-between; }
+.link { color: var(--brand); text-decoration: none; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+.or { display: flex; align-items: center; gap: var(--space-3); color: var(--ink-muted); font-size: 13px; }
+.or::before, .or::after { content: ''; flex: 1; border-block-start: 1px solid var(--line); }
+.check { display: flex; gap: var(--space-2); align-items: flex-start; font-size: 14px; min-block-size: 44px; }
+.check input { inline-size: 20px; block-size: 20px; margin-block-start: 2px; accent-color: var(--brand); }
+/* Password field: the Show button sits inside the input on its right, also when a hint or an error shows below it.
+   The field's own parts join this grid (display: contents), so the button shares the input's row. */
+.pw { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+.pw > .h-field { display: contents; }
+.pw .h-field__label { grid-row: 1; }
+.pw .h-input { grid-row: 2; grid-column: 1; }
+.pw .h-field__hint, .pw .h-field__error { grid-row: 3; }
+.pw__toggle { grid-row: 2; grid-column: 1; justify-self: end; align-self: center; margin-inline-end: 4px; min-block-size: 44px; min-inline-size: 44px; background: none; border: 0; color: var(--brand); font: 600 13px var(--font-sans); cursor: pointer; }
+.pw .h-input { padding-inline-end: 64px; inline-size: 100%; }
+.small { font-size: 13px; color: var(--ink-muted); }
+
+/* ---------------- App pages ---------------- */
+.page { display: flex; flex-direction: column; gap: var(--space-6); max-inline-size: 960px; }
+.page__head h1 { margin: 0; font-size: var(--text-h1-size); line-height: var(--text-h1-line); }
+.page__head p { margin: var(--space-1) 0 0; color: var(--ink-muted); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list > li { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-block-end: 1px solid var(--line); flex-wrap: wrap; }
+.list > li:last-child { border-block-end: 0; }
+.secret { font-family: var(--font-mono); font-size: 16px; letter-spacing: .08em; word-break: break-all; background: var(--surface-2); padding: var(--space-3); border-radius: var(--radius-md); user-select: all; }
+.codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-2); font-family: var(--font-mono); list-style: none; padding: 0; margin: 0; }
+.codes li { background: var(--surface-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); text-align: center; }
+.linkbtn { background: none; border: 0; padding: 0; cursor: pointer; text-align: start; min-block-size: 44px; font: inherit; }
+
+/* ---------------- Accounts (Phase 3) ---------------- */
+.acct-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: var(--space-4); margin: 0; }
+.acct-facts div { display: flex; flex-direction: column; gap: 2px; }
+.acct-facts dt { font-size: 12px; color: var(--ink-muted); }
+.acct-facts dd { margin: 0; font-weight: 600; }
+.acct-facts--small { gap: var(--space-2); margin-block-start: var(--space-2); }
+.acct-facts--small dd { font-weight: 500; font-size: 13px; }
+.choice-grid { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--space-4); }
+.choice-grid > legend, .choice-grid > .row { grid-column: 1 / -1; }
+.choice-grid > legend { margin-block-end: var(--space-2); }
+.choice { position: relative; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5, 20px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--grad-card); cursor: pointer; min-block-size: 44px; }
+.choice:hover { border-color: var(--line-strong); }
+.choice--on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset; }
+.choice input { position: absolute; inset-block-start: var(--space-4); inset-inline-end: var(--space-4); inline-size: 20px; block-size: 20px; accent-color: var(--brand); }
+.choice:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.big-number { font-size: 32px; font-weight: 700; margin: 0; letter-spacing: .04em; }
+.mkt-up { color: var(--buy); font-size: 11px; }
+.mkt-sym { display: flex; align-items: center; gap: 10px; }
+.mkt-down { color: var(--sell); font-size: 11px; }
+.mkt-stale { color: var(--ink-muted); text-decoration: line-through dotted; }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------------- Money (Phase 4) ---------------- */
+.hist-filter { align-items: flex-end; }
+.hist-filter .h-field { flex: 1 1 150px; min-inline-size: 150px; }
+@media print {
+  .h-app__nav, .h-sidebar, .h-topbar, .h-menu-btn, .hist-filter, .h-btn { display: none !important; }
+  .h-app__main, .h-app__content, .page { padding: 0 !important; margin: 0 !important; max-inline-size: none; }
+  .h-table-wrap { max-block-size: none !important; overflow: visible !important; }
+  body { background: #fff; color: #000; }
+}
+
+/* Verification (Phase 5) */
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.steps__item { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--grad-card); flex-wrap: wrap; }
+.steps__num { inline-size: 32px; block-size: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; border: 1px solid var(--line-strong); flex: none; }
+.steps__body { display: flex; flex-direction: column; gap: var(--space-1); flex: 1 1 220px; min-inline-size: 0; }
+.steps__act { min-inline-size: 136px; justify-content: center; }
+@media (max-width: 560px) { span.steps__act { display: none; } }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--space-4); }
+.stack-tight { display: flex; flex-direction: column; gap: var(--space-1); }
+.h-text-error { color: var(--sell); }
+.upload { display: flex; flex-direction: column; gap: var(--space-2); }
+.upload__label { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); cursor: pointer; }
+.upload__label:hover { border-color: var(--brand); }
+.upload__input { font: inherit; }
+
+/* Analytics and Performance (Phase 7) */
+.tab-link { display: inline-flex; align-items: center; text-decoration: none; }
+.tab-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.cal-day th { background: var(--surface-1); color: var(--ink); font-size: 13px; border-block-start: 1px solid var(--line); }
+.view-levels { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
+.view-levels dt { color: var(--ink-muted); font-size: 13px; }
+.view-levels dd { margin: 0; font-variant-numeric: tabular-nums; }
+/* On a phone the label sits above its value, so a long value is not squeezed into a narrow column. */
+@media (max-width: 560px) {
+  .view-levels { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .view-levels dd + dt { margin-block-start: var(--space-3); }
+}
+.news-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.news-item { display: flex; flex-direction: column; gap: var(--space-1); padding-block: var(--space-4); border-block-end: 1px solid var(--line); }
+.news-item:last-child { border-block-end: 0; }
+.news-item p { margin: 0; color: var(--ink-muted); }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: var(--space-4); }
+.kpi { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--grad-card); }
+.kpi__label { font-size: 13px; color: var(--ink-muted); }
+.kpi__num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Support (Phase 9): text areas, ticket thread, live chat, help articles */
+.h-textarea { padding-block: var(--space-2); min-block-size: 88px; resize: vertical; line-height: 1.5; font-weight: 400; }
+.thread { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.thread__msg { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-1); max-inline-size: 760px; }
+.thread__msg--me { align-self: flex-end; background: var(--brand-soft, var(--info-soft)); }
+.thread__meta { display: flex; gap: var(--space-2); font-size: 12px; color: var(--ink-muted); margin-block-end: 4px; }
+.thread__body, .chat__body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat { display: flex; flex-direction: column; gap: var(--space-3); }
+.chat__list { list-style: none; margin: 0; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); block-size: min(55vh, 480px); overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-1); }
+.chat__msg { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); max-inline-size: 80%; background: var(--surface-2); }
+.chat__msg--me { align-self: flex-end; background: var(--info-soft); }
+.chat__who { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+.chat__time { font-size: 11px; color: var(--ink-muted); }
+.chat__empty { margin: auto; }
+.chat__form { display: flex; gap: var(--space-2); align-items: flex-end; }
+.chat__form textarea { flex: 1; }
+.kb-search { flex-wrap: nowrap; }
+.kb-search .h-input { flex: 1 1 auto; min-inline-size: 0; }
+.kb-search + * { margin-block-start: var(--space-4); }
+/* "← Back" links above a page title: a full tap target, only as wide as the text. */
+.back-link { display: inline-flex; align-items: center; justify-self: start; align-self: flex-start; min-block-size: 32px; }
+/* Paragraphs in a form stack take their spacing from the stack only. */
+form.stack > p { margin: 0; }
+.kb { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); list-style: none; margin: 0; padding: 0; }
+.kb a { display: block; block-size: 100%; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-1); color: var(--ink); text-decoration: none; }
+.kb a:hover, .kb a:focus-visible { border-color: var(--brand); }
+.kb strong { display: block; margin-block-end: 4px; }
+.article p { max-inline-size: 70ch; line-height: 1.6; }
+.invite-code { font: 600 22px var(--font-mono); letter-spacing: 0.08em; }
+
+/* Still dashboard background (flag dashboard.still_sky, owner 2026-12-13): the glow behind the sky does not drift. */
+[data-brand='trader'] body:has(.tr-sky[data-still])::before { animation: none; will-change: auto; }
+/* The still sky does not move, so it stays with reduced motion and in light-effects mode. */
+@media (prefers-reduced-motion: reduce) { .tr-sky[data-still] { display: block; } }
+[data-fx='lite'] .tr-sky[data-still] { display: block !important; }
+
+/* ---------- Performance (owner 2026-12-13, Exness idea): quick periods, filter panel, summary, chart tabs ---------- */
+.pf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.pf-quick { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-1); }
+.pf-quick__chip { min-block-size: 36px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; color: var(--ink-muted); font-weight: 600; font-size: 14px; text-decoration: none; }
+.pf-quick__chip:hover { color: var(--ink); }
+.pf-quick__chip[aria-current='page'] { background: var(--gold); color: #141414; }
+.pf-quick__chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pf-filter { position: relative; }
+.pf-filter > summary { list-style: none; display: inline-flex; gap: 8px; cursor: pointer; }
+.pf-filter > summary::-webkit-details-marker { display: none; }
+.pf-filter[open] > summary { border-color: var(--gold); color: var(--gold); }
+.pf-filter__panel { position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + 8px); z-index: 30; inline-size: min(360px, calc(100vw - 32px)); display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface-1); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+.pf-h2 { margin: 0 0 var(--space-3); font-size: 22px; }
+.pf-sum__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 1100px) { .pf-sum__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pf-sum__grid { grid-template-columns: minmax(0, 1fr); } }
+.pf-stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--grad-card); }
+.pf-stat__label { color: var(--ink-muted); font-size: 14px; }
+.pf-stat__big { font-size: 26px; font-weight: 800; }
+.pf-stat__more { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: var(--space-2) 0 0; padding-block-start: var(--space-3); border-block-start: 1px solid var(--line); font-size: 14px; }
+.pf-stat__more dt { color: var(--ink-muted); }
+.pf-stat__more dd { margin: 0; text-align: end; font-weight: 600; }
+.pf-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-block-end: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.pf-seg__btn { min-block-size: 36px; padding: 0 14px; border: 0; border-radius: calc(var(--radius-md) - 2px); background: transparent; color: var(--ink-muted); font: 600 14px var(--font-sans); cursor: pointer; }
+.pf-seg__btn:hover { color: var(--ink); }
+.pf-seg__btn[aria-pressed='true'] { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pf-seg__btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- Deposit methods (owner 2026-12-13): one card per method with logo, time, fee and limits ---------- */
+.dep-h2 { margin: var(--space-4) 0 var(--space-3); font-size: 22px; }
+.dep-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+@media (max-width: 900px) { .dep-grid { grid-template-columns: minmax(0, 1fr); } }
+.dep-card { display: flex; gap: var(--space-4); align-items: flex-start; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--grad-card); }
+.dep-card--live { border-color: rgba(240, 185, 11, 0.35); }
+.dep-card--live:hover { border-color: var(--gold); }
+.dep-card__logo { flex: none; inline-size: 44px; block-size: 44px; display: grid; place-items: center; }
+.dep-card__body { flex: 1; min-inline-size: 0; }
+.dep-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.dep-card__head h3 { margin: 0; font-size: 17px; }
+.dep-card__facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: var(--space-3) 0 0; font-size: 14px; }
+.dep-card__facts dt { color: var(--ink-muted); }
+.dep-card__facts dd { margin: 0; font-weight: 600; }
+.dep-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; min-block-size: 30px; padding: 0 12px; border-radius: 999px; background: var(--surface-2); color: var(--ink-muted); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.dep-pill--lock { background: rgba(240, 185, 11, 0.14); color: var(--gold); }
+.dep-pill--go { background: var(--gold); color: #141414; }
+.dep-pill--lock:hover, .dep-pill--go:hover { filter: brightness(1.08); }
+.dep-pill:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.dep-brand { border-radius: 50%; color: #fff; font: 900 22px/1 var(--font-sans); }
+.dep-brand--bkash { background: #e2136e; }
+.dep-brand--nagad { background: #ec1c24; }
+.dep-brand--neteller { background: #83ba3b; border-radius: 10px; font-style: italic; }
+.dep-brand--skrill { background: #862165; border-radius: 10px; }
+.dep-brand--binance { background: #1e2026; color: #f0b90b; }
+.dep-brand--swap { background: var(--surface-2); color: var(--ink); }
+/* Real payment logos (owner 2026-12-13): white tile for logos drawn on white, full bleed for the rest. */
+.dep-logo { overflow: hidden; border-radius: 50%; }
+.dep-logo img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.dep-logo--tile { background: #fff; padding: 5px; }
+.dep-logo--tile img { object-fit: contain; }
+
+/* Performance cards in the owner's dark grey (2026-12-13, from his sample): flat #222224 with a fine dot texture.
+   Performance page only, dark theme. (The big My accounts card tried it too; the owner wanted it back as before.) */
+[data-brand='trader'][data-theme='dark'] body:has(.space-bg) .h-app__content .page.pf-page :is(.pf-stat, .h-card, .pf-quick, .pf-seg) {
+  background-color: #222224;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1.2px);
+  background-size: 4px 4px;
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Performance (owner 13:37): profit always green, loss always red. */
+.pf-stat__more dd.pf-pos, .pf-stat__more dd.pf-pos * { color: var(--buy); }
+.pf-stat__more dd.pf-neg, .pf-stat__more dd.pf-neg * { color: var(--sell); }
+
+/* Performance Filter panel opens above the Summary cards (owner 13:18: the cards covered it). */
+.h-app__content .page.pf-page .pf-bar { position: relative; z-index: 40; }
+.h-app__content .page.pf-page .pf-filter__panel { background: #19191b; }
+
+/* MetaMask wallet panel from the right (owner 2026-12-13). */
+.mm-drawer { position: fixed; inset: 0; z-index: 200; }
+.mm-drawer__scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0, 0, 0, 0.55); cursor: default; animation: mm-fade 0.2s ease-out; }
+.mm-drawer__panel { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; flex-direction: column; inline-size: min(560px, 100vw); background: #111113; border-inline-start: 1px solid rgba(240, 185, 11, 0.25); box-shadow: -24px 0 60px rgba(0, 0, 0, 0.6); outline: none; animation: mm-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+[dir='rtl'] .mm-drawer__panel { animation-name: mm-in-rtl; }
+.mm-drawer__head { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-block-end: 1px solid rgba(255, 255, 255, 0.08); }
+.mm-drawer__head h2 { margin: 0; flex: 1; font-size: 20px; }
+.mm-drawer__full { color: var(--brand); font-size: 14px; font-weight: 600; }
+.mm-drawer__x { appearance: none; display: inline-grid; place-items: center; inline-size: 36px; block-size: 36px; border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer; }
+.mm-drawer__x:hover { background: rgba(255, 255, 255, 0.08); }
+.mm-drawer__x:focus-visible, .mm-drawer__full:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.mm-drawer__body { flex: 1; overflow-y: auto; padding: 20px; }
+.mm-drawer__body .stack { min-inline-size: 0; }
+@keyframes mm-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes mm-in-rtl { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes mm-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mm-drawer__panel, .mm-drawer__scrim { animation: none; } }
+
+/* MetaMask wallet card (owner 2026-12-13: the old fact strip looked broken). */
+.mmw { display: grid; gap: 20px; padding: 24px; border-radius: 16px; border: 1px solid rgba(240, 185, 11, 0.22); background: linear-gradient(160deg, rgba(240, 185, 11, 0.07), rgba(255, 255, 255, 0.015) 55%), #141416; }
+.mmw-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.mmw-fox { display: inline-grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); flex: none; }
+.mmw-id { display: grid; gap: 2px; min-inline-size: 0; }
+.mmw-label { color: var(--ink-muted); font-size: 13px; }
+.mmw-addr { font-size: 20px; font-weight: 700; letter-spacing: 0.01em; }
+.mmw-actions { display: flex; gap: 8px; margin-inline-start: auto; }
+.mmw-chip { appearance: none; display: inline-flex; align-items: center; block-size: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.mmw-chip:hover:not(:disabled) { border-color: rgba(240, 185, 11, 0.5); }
+.mmw-chip:disabled { opacity: 0.5; cursor: default; }
+.mmw-chip--quiet { color: var(--ink-muted); }
+.mmw-chip:focus-visible, .mmw-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.mmw-net { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.mmw-net > :first-child { flex: 1 1 260px; max-inline-size: 360px; }
+.mmw-bal { display: grid; gap: 14px; padding-block-start: 20px; border-block-start: 1px solid rgba(255, 255, 255, 0.08); }
+.mmw-bal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mmw-bal__head h2 { margin: 0; font-size: 18px; }
+.mmw-coins { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.mmw-coins li { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.07); background: rgba(255, 255, 255, 0.03); }
+.mmw-coins li > :first-child { grid-row: span 2; }
+.mmw-coin__sym { color: var(--ink-muted); font-size: 13px; font-weight: 600; }
+.mmw-coin__amt { font-size: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.mmw-recv { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); }
+.mmw-recv__addr { flex: 1 1 240px; font-size: 15px; word-break: break-all; background: none; }
+.mmw-link { color: var(--brand); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
+.mm-drawer__body .mmw { padding: 18px; }
+.mm-drawer__body .mmw-actions { margin-inline-start: 0; flex-basis: 100%; }
+.mm-drawer__body .mmw-net > :first-child { max-inline-size: none; }
+/* A market name that opens trading (Contract specifications, Order history, Analytics). */
+.mkt-link { color: inherit; text-decoration: underline; text-decoration-color: rgba(240, 185, 11, 0.45); text-underline-offset: 3px; }
+.mkt-link:hover { color: var(--brand); }
+.mkt-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }

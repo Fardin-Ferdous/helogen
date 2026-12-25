@@ -1,0 +1,149 @@
+/* Split sign-in card (flag auth.split_card, owner 2026-12-15): the green gradient panel with the white logo on the left,
+   the form on white on the right, on a soft green page. Colours come from the brand green #4CAF7D. */
+.auth-split {
+  --fill-start: #5DBF8C; --fill-end: #2F8F60; --on-fill: #FFFFFF;
+  --brand: #2E8A5C; --brand-hover: #25734C; --on-brand: #FFFFFF; --brand-soft: #E5F4EC;
+  --accent: #2E8A5C; --gold: #2E8A5C; --gold-soft: #3E9A6C; --glow-gold: rgba(76, 175, 125, 0.25);
+  --grad-brand: linear-gradient(135deg, var(--fill-start) 0%, var(--fill-end) 100%);
+  --grad-card: #FFFFFF; --glass: #FFFFFF; --glass-line: #E3E8E5;
+  position: relative; z-index: 1; min-block-size: 100vh; display: grid; place-items: center;
+  padding: clamp(16px, 4vw, 56px); background: #DCEFE4; color: var(--ink);
+}
+.auth-split__card {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  inline-size: 100%; max-inline-size: 1320px; min-block-size: min(820px, calc(100vh - 2 * clamp(16px, 4vw, 56px)));
+  border-radius: 32px; overflow: hidden; background: #FFFFFF; box-shadow: 0 30px 80px -40px rgba(23, 74, 48, 0.35);
+}
+.auth-split__panel {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: center;
+  gap: var(--space-6); padding: clamp(32px, 5vw, 72px) clamp(24px, 9vw, 120px) clamp(24px, 3vw, 40px); color: #FFFFFF;
+  background: linear-gradient(180deg, #4CAF7D 0%, #3A9868 45%, #1D6644 100%);
+}
+/* Animated background (owner, 2026-12-15): the gradient stays light at the top and deep at the bottom; a pale mint light
+   (top left) and a deep green shade (bottom right) are fixed and never move (owner), and a price chart animates in the lower part. No other pattern. With reduced motion the chart is shown
+   still and complete. */
+.auth-split__glow { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.auth-split__glow::before, .auth-split__glow::after { content: ''; position: absolute; inline-size: 75%; aspect-ratio: 1; border-radius: 50%; filter: blur(70px); }
+.auth-split__glow::before { inset-block-start: -25%; inset-inline-start: -20%; background: radial-gradient(circle, rgba(170, 240, 200, 0.55), transparent 65%); }
+.auth-split__glow::after { inset-block-end: -35%; inset-inline-end: -25%; background: radial-gradient(circle, rgba(8, 58, 36, 0.7), transparent 65%); }
+/* Price chart in the lower part of the panel, behind the text: faint candles rise one by one, then the white line draws
+   itself, the soft area fades in and the end dot pulses; it rests, fades and starts again (12 s). */
+.auth-split__chart { position: absolute; z-index: -1; inset-inline: 0; inset-block-end: 55px; inline-size: 100%; block-size: 58%; pointer-events: none; }
+.auth-split__candles line { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.5; }
+.auth-split__candles rect { fill: rgba(255, 255, 255, 0.15); }
+.auth-split__candles .dn rect { fill: rgba(6, 40, 24, 0.12); stroke: rgba(255, 255, 255, 0.24); stroke-width: 1; }
+.auth-split__candles g { transform-box: fill-box; transform-origin: 50% 100%; animation: auth-candle 12s ease-out infinite both; }
+.auth-split__line { fill: none; stroke: #FFFFFF; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.45)); animation: auth-line 12s ease-in-out infinite both; }
+.auth-split__area { opacity: 0; animation: auth-area 12s ease-in-out infinite both; }
+.auth-split__dot { fill: rgba(255, 255, 255, 0.7); opacity: 0; animation: auth-area 12s ease-in-out infinite both; }
+.auth-split__dot-ring { fill: none; stroke: #FFFFFF; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: auth-ring 2s ease-out infinite; }
+@keyframes auth-line { 0%, 8% { stroke-dashoffset: 1; opacity: 1; } 40% { stroke-dashoffset: 0; opacity: 1; } 88% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes auth-area { 0%, 36% { opacity: 0; } 46%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes auth-candle { 0% { opacity: 0; scale: 1 0; } 10%, 88% { opacity: 1; scale: 1 1; } 100% { opacity: 0; scale: 1 1; } }
+@keyframes auth-ring { 0% { opacity: 0.25; scale: 1; } 100% { opacity: 0; scale: 3; } }
+.auth-split__candles g:nth-child(1) { animation-delay: 0.00s; }
+.auth-split__candles g:nth-child(2) { animation-delay: 0.12s; }
+.auth-split__candles g:nth-child(3) { animation-delay: 0.24s; }
+.auth-split__candles g:nth-child(4) { animation-delay: 0.36s; }
+.auth-split__candles g:nth-child(5) { animation-delay: 0.48s; }
+.auth-split__candles g:nth-child(6) { animation-delay: 0.60s; }
+.auth-split__candles g:nth-child(7) { animation-delay: 0.72s; }
+.auth-split__candles g:nth-child(8) { animation-delay: 0.84s; }
+.auth-split__candles g:nth-child(9) { animation-delay: 0.96s; }
+.auth-split__candles g:nth-child(10) { animation-delay: 1.08s; }
+.auth-split__candles g:nth-child(11) { animation-delay: 1.20s; }
+.auth-split__candles g:nth-child(12) { animation-delay: 1.32s; }
+.auth-split__candles g:nth-child(13) { animation-delay: 1.44s; }
+.auth-split__candles g:nth-child(14) { animation-delay: 1.56s; }
+.auth-split__candles g:nth-child(15) { animation-delay: 1.68s; }
+.auth-split__candles g:nth-child(16) { animation-delay: 1.80s; }
+/* Trade animation 2 (flag auth.trade_animation_2): same place and size as Trade animation 1. White candles build one
+   after another from left to right, then a soft average line draws over them and a dashed price line marks the last
+   close; everything fades out left to right and starts again (12 s). */
+.auth-split__t2-candles line { stroke: rgba(255, 255, 255, 0.4); stroke-width: 1.4; }
+.auth-split__t2-candles .up rect { fill: rgba(255, 255, 255, 0.78); }
+.auth-split__t2-candles .dn rect { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.6); stroke-width: 1.2; }
+.auth-split__t2-candles g { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; animation: auth-t2-candle 12s ease-out infinite both; }
+.auth-split__t2-candles .dn { transform-origin: 50% 0%; }
+.auth-split__t2-ma { fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: auth-t2-ma 12s ease-in-out infinite both; }
+.auth-split__t2-price { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1; stroke-dasharray: 4 6; opacity: 0; animation: auth-t2-price 12s ease-in-out infinite both; }
+@keyframes auth-t2-candle { 0% { opacity: 0; scale: 1 0; } 4%, 80% { opacity: 1; scale: 1 1; } 92%, 100% { opacity: 0; scale: 1 1; } }
+@keyframes auth-t2-ma { 0%, 42% { stroke-dashoffset: 1; opacity: 1; } 62%, 86% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes auth-t2-price { 0%, 40% { opacity: 0; } 46%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.auth-split__t2-candles g:nth-child(1) { animation-delay: 0.00s; }
+.auth-split__t2-candles g:nth-child(2) { animation-delay: 0.16s; }
+.auth-split__t2-candles g:nth-child(3) { animation-delay: 0.32s; }
+.auth-split__t2-candles g:nth-child(4) { animation-delay: 0.48s; }
+.auth-split__t2-candles g:nth-child(5) { animation-delay: 0.64s; }
+.auth-split__t2-candles g:nth-child(6) { animation-delay: 0.80s; }
+.auth-split__t2-candles g:nth-child(7) { animation-delay: 0.96s; }
+.auth-split__t2-candles g:nth-child(8) { animation-delay: 1.12s; }
+.auth-split__t2-candles g:nth-child(9) { animation-delay: 1.28s; }
+.auth-split__t2-candles g:nth-child(10) { animation-delay: 1.44s; }
+.auth-split__t2-candles g:nth-child(11) { animation-delay: 1.60s; }
+.auth-split__t2-candles g:nth-child(12) { animation-delay: 1.76s; }
+.auth-split__t2-candles g:nth-child(13) { animation-delay: 1.92s; }
+.auth-split__t2-candles g:nth-child(14) { animation-delay: 2.08s; }
+.auth-split__t2-candles g:nth-child(15) { animation-delay: 2.24s; }
+.auth-split__t2-candles g:nth-child(16) { animation-delay: 2.40s; }
+.auth-split__t2-candles g:nth-child(17) { animation-delay: 2.56s; }
+.auth-split__t2-candles g:nth-child(18) { animation-delay: 2.72s; }
+.auth-split__t2-candles g:nth-child(19) { animation-delay: 2.88s; }
+.auth-split__t2-candles g:nth-child(20) { animation-delay: 3.04s; }
+.auth-split__t2-candles g:nth-child(21) { animation-delay: 3.20s; }
+.auth-split__t2-candles g:nth-child(22) { animation-delay: 3.36s; }
+.auth-split__t2-candles g:nth-child(23) { animation-delay: 3.52s; }
+.auth-split__t2-candles g:nth-child(24) { animation-delay: 3.68s; }
+.auth-split__t2-candles g:nth-child(25) { animation-delay: 3.84s; }
+.auth-split__t2-candles g:nth-child(26) { animation-delay: 4.00s; }
+.auth-split__story { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); max-inline-size: 460px; margin-block: auto; }
+.auth-split__brand { margin: 0; line-height: 0; }
+.auth-split__brand a { display: inline-block; }
+.auth-split__brand img { inline-size: clamp(180px, 18vw, 260px); block-size: auto; filter: drop-shadow(0 6px 18px rgba(6, 40, 24, 0.25)); }
+.auth-split__brand a:focus-visible, .auth-split__more:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+.auth-split__sub { margin: 0; font-size: 18px; line-height: 1.5; color: #FFFFFF; }
+.auth-split__more {
+  display: inline-flex; align-items: center; min-block-size: 42px; padding-inline: 28px; border: 0; border-radius: 999px;
+  background: #FFFFFF; color: #1F6B47; font: 600 14px/1 var(--font-sans); cursor: pointer;
+  box-shadow: 0 10px 24px -12px rgba(6, 40, 24, 0.6); transition: background-color 150ms ease, transform 150ms ease;
+}
+.auth-split__more:hover { background: #EAF6EF; transform: translateY(-1px); }
+.auth-split__points {
+  list-style: none; margin: 0; padding: var(--space-4) var(--space-4); display: grid; gap: var(--space-3); inline-size: 100%;
+  border-radius: 16px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.auth-split__points[hidden] { display: none; }
+.auth-split__points li { display: flex; align-items: center; gap: var(--space-3); font-size: 14.5px; color: #FFFFFF; }
+.auth-split__points li::before { content: ''; flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: #FFD84A; box-shadow: 0 0 0 4px rgba(255, 216, 74, 0.22); }
+.auth-split__risk strong { font-weight: 700; color: #FFFFFF; }
+.auth-split__risk { position: relative; z-index: 1; margin: 0; max-inline-size: 72ch; font-size: 11.5px; line-height: 1.55; color: rgba(255, 255, 255, 0.8); }
+.auth-split__form {
+  display: flex; flex-direction: column; justify-content: center; padding: clamp(28px, 4vw, 64px) clamp(24px, 5vw, 88px);
+  background: #FFFFFF; color: #1E2329;
+}
+.auth-split__form > * { inline-size: 100%; max-inline-size: 380px; margin-inline: auto; }
+.auth-split__top { display: flex; justify-content: flex-end; margin-block-end: var(--space-6); }
+.auth-split .auth-split__form h1 { margin: 0 0 var(--space-1); font: 700 30px/1.2 var(--font-display); letter-spacing: -0.01em; color: #1E2329; }
+.auth-split .auth__lead { margin: 0 0 var(--space-6); color: #5E6673; }
+/* Wide screens: the whole card fits one window with no scrollbar (owner, 2026-12-15). On a very short window the form
+   side can still be moved with the wheel, but no scrollbar is drawn. */
+@media (min-width: 861px) {
+  html:has(.auth-split), body:has(.auth-split) { overflow: hidden; }
+  .auth-split { block-size: 100vh; block-size: 100dvh; min-block-size: 0; padding: clamp(12px, 3vh, 40px) clamp(12px, 3vw, 48px); overflow: hidden; }
+  .auth-split__card { block-size: 100%; min-block-size: 0; max-block-size: 900px; }
+  .auth-split__panel { padding-block: clamp(24px, 5vh, 64px) clamp(16px, 3vh, 32px); }
+  .auth-split__form { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; justify-content: safe center; padding-block: clamp(16px, 3vh, 40px); }
+  .auth-split__form::-webkit-scrollbar { display: none; }
+  .auth-split__top { margin-block-end: var(--space-3); }
+  .auth-split .auth-split__form h1 { font-size: clamp(24px, 3.4vh, 30px); }
+  .auth-split .auth__lead { margin-block-end: clamp(12px, 2.4vh, 24px); }
+}
+@media (max-width: 860px) {
+  .auth-split { padding: 0; place-items: stretch; }
+  .auth-split__card { grid-template-columns: 1fr; border-radius: 0; min-block-size: 100vh; box-shadow: none; }
+  .auth-split__panel { padding: 40px 24px 24px; }
+  .auth-split__story { gap: var(--space-3); }
+  .auth-split__form { padding: 32px 24px 48px; justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .auth-split__more { transition: none; } .auth-split__chart * { animation: none !important; } .auth-split__line { stroke-dashoffset: 0; } .auth-split__area, .auth-split__dot, .auth-split__t2-candles g, .auth-split__t2-price { opacity: 1; } .auth-split__t2-ma { stroke-dashoffset: 0; } }

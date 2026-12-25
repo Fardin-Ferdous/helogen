@@ -1,0 +1,239 @@
+/* Markets page (flag markets.page). Exchange-style overview cards, then tabs, search and the price table. */
+.mkb-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.mkb-card { min-inline-size: 0; }
+.mkb-list { display: grid; align-content: start; gap: 10px; margin: 0; padding: 0; list-style: none; }
+/* Room for three rows (3 × 28 px + 2 × 10 px) from the first paint, so the price board below does not jump when the
+   picks arrive (layout shift was 0.2 on a 1440 px screen). */
+.mkb-list, .mkb-wait { min-block-size: 104px; }
+.mkb-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-block-size: 28px; }
+.mkb-list__sym { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.mkb-list__val { font-variant-numeric: tabular-nums; }
+.mkb-wait { margin: 0; color: var(--ink-muted); }
+.mkb-pos { color: var(--buy); }
+.mkb-neg { color: var(--sell); }
+.mkb-card--up .h-card__title::before, .mkb-card--down .h-card__title::before, .mkb-card--tight .h-card__title::before {
+  content: ''; display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: 8px; border-radius: 50%; vertical-align: middle; background: var(--brand);
+}
+.mkb-card--up .h-card__title::before { background: var(--buy); }
+.mkb-card--down .h-card__title::before { background: var(--sell); }
+
+.mkb-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-inline-size: 0; }
+.mkb-board .h-tabs, .mkb-board [role="tabpanel"] { min-inline-size: 0; }
+.mkb-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); align-items: end; gap: var(--space-3); }
+.mkb-count { margin: 0 0 12px; color: var(--ink-muted); }
+.mkb-tools .h-field { min-inline-size: 0; margin: 0; }
+.mkb-tools .h-input { inline-size: 100%; }
+.mkb-board .h-tabs__list { flex-wrap: nowrap; max-inline-size: 100%; overflow-x: auto; scrollbar-width: none; }
+.mkb-board .h-tab { flex: none; }
+/* The last tab keeps the same breathing room from the edge as the first when the row scrolls. */
+.mkb-board .h-tabs__list::after { content: ''; flex: none; inline-size: 1px; }
+.mkb-board .h-tabs__list::-webkit-scrollbar { display: none; }
+.mkb-name { display: inline-flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.mkb-name__top { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mkb-sub { font-size: 12px; color: var(--ink-muted); }
+
+@media (max-width: 1100px) { .mkb-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mkb-card--tight { grid-column: 1 / -1; } }
+@media (max-width: 720px) {
+  .mkb-cards { grid-template-columns: minmax(0, 1fr); }
+  .mkb-card--tight { grid-column: auto; }
+  .mkb-tools { grid-template-columns: minmax(0, 1fr); }
+  .mkb-count { order: 2; margin: 0; }
+}
+
+/* ---------- Market sections, Forex, Crypto, Metals (owner 2026-12-13) ----------
+   Each card looks like a premium bank card: rounded 18 px, card proportions, a gold EMV chip and a contactless mark
+   at the top, brushed-metal finish with a soft diagonal sheen, embossed figures, two-circle brand mark at the bottom.
+   Prices = black card with gold foil, Price moves = graphite card, Lowest spread = champagne-gold card. */
+.mkg { display: grid; gap: var(--space-4); }
+.mkg__title { margin: 0; font: 700 22px/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--ink); }
+.mkg__title::after { content: ''; display: block; inline-size: 44px; block-size: 3px; margin-block-start: 8px; border-radius: 2px; background: linear-gradient(90deg, var(--gold), transparent); }
+.mkg__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+.mkg-card {
+  --foil: 240, 185, 11;
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 12px;
+  min-inline-size: 0; min-block-size: 0; aspect-ratio: 1.586; padding: 18px 20px 16px;
+  border-radius: 18px; border: 1px solid rgba(var(--foil), 0.28);
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 5px),
+    radial-gradient(120% 90% at 100% 0%, rgba(var(--foil), 0.20), transparent 55%),
+    linear-gradient(135deg, rgba(30, 28, 24, 0.98), rgba(10, 10, 11, 0.99) 60%, rgba(24, 21, 15, 0.98));
+  box-shadow: inset 0 1px 0 rgba(255, 240, 190, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 22px 40px -18px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+/* The sheen that sweeps across like light on a metal card. */
+.mkg-card::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 236, 170, 0.14) 46%, rgba(255, 255, 255, 0.05) 52%, transparent 66%) no-repeat;
+  background-size: 260% 100%; background-position: 120% 0; transition: background-position 1s var(--ease-out);
+}
+.mkg-card:hover { transform: translateY(-5px) rotate(-0.4deg); box-shadow: inset 0 1px 0 rgba(255, 240, 190, 0.24), 0 30px 50px -20px rgba(0, 0, 0, 0.95), 0 0 40px -12px rgba(var(--foil), 0.45); }
+.mkg-card:hover::after { background-position: -20% 0; }
+.mkg-card--moves {
+  --foil: 200, 205, 214;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.022) 0 2px, transparent 2px 5px),
+    radial-gradient(120% 90% at 100% 0%, rgba(200, 205, 214, 0.14), transparent 55%),
+    linear-gradient(135deg, rgba(52, 55, 61, 0.98), rgba(20, 21, 24, 0.99) 60%, rgba(40, 42, 47, 0.98));
+}
+.mkg-card--tight {
+  --foil: 255, 214, 102;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 5px),
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 230, 150, 0.30), transparent 55%),
+    linear-gradient(135deg, rgba(120, 90, 22, 0.98), rgba(58, 43, 10, 0.99) 55%, rgba(96, 72, 18, 0.98));
+}
+.mkg-card__top { display: flex; align-items: center; gap: 12px; }
+.mkg-card__chip {
+  flex: none; inline-size: 38px; block-size: 28px; border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 32%, rgba(90, 60, 0, 0.45) 32% 34%, transparent 34% 66%, rgba(90, 60, 0, 0.45) 66% 68%, transparent 68%),
+    linear-gradient(0deg, transparent 46%, rgba(90, 60, 0, 0.45) 46% 54%, transparent 54%),
+    linear-gradient(135deg, #f8e3a0, #d4a52a 45%, #f3d77c 70%, #b8860b);
+  box-shadow: inset 0 0 0 1px rgba(90, 60, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.mkg-card__title { flex: 1; margin: 0; font: 700 15px/1.2 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 246, 220, 0.92); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+.mkg-card__wave { flex: none; inline-size: 22px; block-size: 22px; color: rgba(var(--foil), 0.8); transform: rotate(0deg); }
+.mkg-card__plate { flex: 1; min-block-size: 0; }
+.mkg-card .mkb-list { gap: 6px; min-block-size: 0; }
+.mkg-card .mkb-list li { min-block-size: 26px; }
+.mkg-card .mkb-wait { min-block-size: 0; color: rgba(255, 246, 220, 0.65); }
+/* Embossed figures, like the raised numbers on a card. */
+.mkg-card .mkb-list__sym, .mkg-card .mkb-list__val { letter-spacing: .06em; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.75), 0 -1px 0 rgba(255, 255, 255, 0.12); }
+.mkg-card .mkb-list__sym { color: rgba(255, 248, 228, 0.95); }
+.mkg-card--prices .mkb-list__val, .mkg-card--tight .mkb-list__val { color: rgb(var(--foil)); }
+.mkg-card--tight .mkb-list__val { color: #fff3c4; }
+.mkg-card__brand { position: absolute; inset-block-end: 14px; inset-inline-end: 18px; display: flex; opacity: .85; }
+.mkg-card__brand i { inline-size: 22px; block-size: 22px; border-radius: 50%; background: rgba(var(--foil), 0.75); }
+.mkg-card__brand i + i { margin-inline-start: -9px; background: rgba(255, 246, 220, 0.45); mix-blend-mode: screen; }
+.mkg-card .mkb-list { padding-inline-end: 0; }
+@media (max-width: 1280px) { .mkg-card { aspect-ratio: auto; min-block-size: 210px; } }
+@media (max-width: 1100px) { .mkg__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mkg-card--tight { grid-column: 1 / -1; } }
+@media (max-width: 720px) { .mkg__cards { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } .mkg-card--tight { grid-column: auto; } }
+@media (prefers-reduced-motion: reduce) { .mkg-card, .mkg-card::after { transition: none; } .mkg-card:hover { transform: none; } .mkg-card:hover::after { background-position: 120% 0; } }
+
+/* ---------- Filter, clickable markets, clearer cards, live charts (owner 2026-12-13) ---------- */
+.mkb-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface-1); }
+.mkb-filter__icon { display: inline-flex; align-items: center; gap: 6px; padding-inline: 8px 4px; color: var(--gold); font-weight: 700; font-size: 14px; }
+.mkb-filter__chip { min-block-size: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-muted); font: 600 14px var(--font-sans); cursor: pointer; transition: background 160ms, color 160ms, border-color 160ms; }
+.mkb-filter__chip:hover { color: var(--ink); border-color: var(--line-strong); }
+.mkb-filter__chip[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: #141414; }
+.mkb-filter__chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.mkb-filter .mkb-count { margin: 0 4px 0 auto; color: var(--ink-muted); }
+
+/* Card titles stand out as a pill; symbols and numbers are the main thing. */
+.mkg-card__title { text-transform: none; letter-spacing: 0; font-size: 14px; }
+.mkg-card__title span { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(var(--foil), 0.18); border: 1px solid rgba(var(--foil), 0.45); color: #fff6dc; font-weight: 800; letter-spacing: .02em; }
+.mkg-card--prices .mkg-card__title span { background: rgba(240, 185, 11, 0.22); color: #ffe08a; }
+.mkg-card--moves .mkg-card__title span { color: #f2f4f7; }
+.mkg-card--tight .mkg-card__title span { background: rgba(20, 14, 2, 0.45); border-color: rgba(255, 230, 150, 0.6); color: #fff3c4; }
+.mkg-card .mkb-list { gap: 2px; }
+.mkg-card .mkb-list li { display: block; min-block-size: 0; }
+.mkb-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-block-size: 34px; padding: 3px 8px; margin-inline: -8px; border-radius: 10px; color: inherit; text-decoration: none; transition: background 160ms, box-shadow 160ms; }
+.mkg-card .mkb-list__sym { font-size: 16px; font-weight: 800; }
+.mkg-card .mkb-list__val { font-size: 16px; font-weight: 700; }
+a.mkb-row:hover, a.mkb-row:focus-visible { background: rgba(var(--foil), 0.16); box-shadow: inset 0 0 0 1px rgba(var(--foil), 0.45); outline: none; }
+.mkg-card__more { align-self: flex-start; margin-block-start: auto; padding: 4px 2px; border: 0; background: none; color: rgba(255, 246, 220, 0.5); font: 600 13px var(--font-sans); cursor: pointer; transition: color 160ms; }
+.mkg-card__more:hover, .mkg-card__more:focus-visible { color: rgba(255, 246, 220, 0.95); text-decoration: underline; outline: none; }
+.mkg-card[data-open='true'] { aspect-ratio: auto; }
+.mkg-card:has(.mkg-card__more) { aspect-ratio: auto; min-block-size: 230px; }
+
+/* The price table: whole symbol cell opens trading; the small chart beside it. */
+a.mkt-sym.mkb-trade { color: inherit; text-decoration: none; border-radius: 8px; padding: 4px 6px; margin: -4px -6px; transition: background 160ms; }
+a.mkt-sym.mkb-trade:hover, a.mkt-sym.mkb-trade:focus-visible { background: rgba(240, 185, 11, 0.12); outline: none; }
+a.mkt-sym.mkb-trade:hover strong { color: var(--gold); }
+.mkb-spark { display: block; inline-size: 96px; block-size: 28px; }
+.mkb-spark--none { color: var(--ink-muted); text-align: center; }
+.mkb-spark__line { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; stroke: var(--ink-muted); }
+.mkb-spark__fill { stroke: none; fill: transparent; }
+.mkb-spark--up .mkb-spark__line { stroke: var(--buy); } .mkb-spark--up .mkb-spark__fill { fill: rgba(14, 203, 129, 0.10); }
+.mkb-spark--down .mkb-spark__line { stroke: var(--sell); } .mkb-spark--down .mkb-spark__fill { fill: rgba(246, 70, 93, 0.10); }
+@media (prefers-reduced-motion: reduce) { .mkb-row, .mkb-filter__chip { transition: none; } }
+/* Four rows plus the card's brand circles: let the card grow so nothing overlaps. */
+.mkg-card { aspect-ratio: auto; min-block-size: 230px; }
+.mkg-card__plate { padding-block-end: 26px; }
+
+/* Price list as a wallet card (owner 2026-12-13): logo, name with the full name below, small chart, one highlighted
+   price with the change under it. Column titles stay for screen readers only. */
+.mkb-board .h-table-wrap { border-radius: 20px; background: linear-gradient(180deg, rgba(38, 38, 40, 0.92), rgba(24, 24, 26, 0.96)); border: 1px solid var(--line); padding: 8px 12px; }
+.mkb-board thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mkb-board tbody tr { background: transparent; }
+.mkb-board tbody td { border: 0; padding-block: 12px; }
+.mkb-board tbody tr + tr td { border-block-start: 1px solid rgba(255, 255, 255, 0.05); }
+.mkb-board tbody tr:hover td { background: rgba(240, 185, 11, 0.06); }
+.mkb-board tbody tr:hover td:first-child { border-start-start-radius: 12px; border-end-start-radius: 12px; }
+.mkb-board tbody tr:hover td:last-child { border-start-end-radius: 12px; border-end-end-radius: 12px; }
+.mkb-board .mkt-sym { gap: 14px; }
+.mkb-board .mkb-name__top strong { font-size: 16px; font-weight: 700; }
+.mkb-board .mkb-sub { font-size: 13px; color: var(--ink-muted); }
+.mkb-price { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.mkb-price strong { font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: .01em; }
+.mkb-price > span { font-size: 12.5px; }
+
+/* ---------- Trading list (flag markets.trade_list, owner 2026-12-13, from his mobile "Trade" screens) ----------
+   Underlined tabs with a search button, a sort chip, then one card row per market in a two-column grid on wide
+   screens: logo, symbol over full name, today's chart, price over daily change, and a star. */
+.tl-bar { display: flex; align-items: flex-end; gap: var(--space-3); border-block-end: 1px solid var(--line); }
+.tl-tabs { display: flex; gap: var(--space-6); overflow-x: auto; scrollbar-width: none; flex: 1; min-inline-size: 0; }
+.tl-tabs::-webkit-scrollbar { display: none; }
+.tl-tab { appearance: none; background: none; border: 0; padding: 12px 2px 14px; color: var(--ink-muted); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; position: relative; }
+.tl-tab:hover { color: var(--ink); }
+.tl-tab[aria-selected='true'] { color: var(--ink); }
+.tl-tab[aria-selected='true']::after { content: ''; position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 3px; border-radius: 3px 3px 0 0; background: var(--brand); }
+.tl-tab:focus-visible, .tl-icon:focus-visible, .tl-chip--btn:focus-visible, .tl-star:focus-visible, .tl-row__main:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.tl-icon { appearance: none; display: inline-grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 999px; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.tl-icon:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
+.tl-icon:disabled { opacity: 0.35; cursor: default; }
+.tl-bar { align-items: center; }
+/* Search (owner 13:39): a small field at the end of the tab bar; the tabs stay in view. */
+.tl-search { flex: 0 1 240px; display: flex; align-items: center; gap: 6px; block-size: 36px; margin-block: 6px; padding: 0 6px 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.04); color: var(--ink-muted); }
+.tl-search:focus-within { border-color: var(--brand); }
+.tl-search__input { flex: 1; min-inline-size: 0; background: none; border: 0; color: var(--ink); font: inherit; font-size: 14px; padding: 0; outline: none; }
+.tl-search__input::-webkit-search-cancel-button { display: none; }
+.tl .tl-search .tl-search__input, .tl .tl-search .tl-search__input:focus, .tl .tl-search .tl-search__input:focus-visible { border: 0; box-shadow: none; outline: none; background: none; min-block-size: 0; block-size: 30px; }
+.tl-search__x { appearance: none; display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; border: 0; border-radius: 999px; background: none; color: var(--ink-muted); cursor: pointer; }
+.tl-search__x:hover { color: var(--ink); background: rgba(255, 255, 255, 0.08); }
+.tl-icon--search { margin-block: 4px; }
+@media (max-width: 640px) { .tl-search { flex-basis: 150px; } }
+.tl-tools { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.tl-chip { display: inline-flex; align-items: center; gap: 6px; min-block-size: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--ink-muted); font-size: 14px; font-weight: 600; }
+.tl-chip--btn { appearance: none; cursor: pointer; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; }
+.tl-chip--btn:hover, .tl-chip--btn[aria-pressed='true'] { border-color: var(--brand); }
+.tl-count { margin-inline-start: auto; }
+
+.tl-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 10px; }
+.tl-row { position: relative; display: flex; align-items: center; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.07); background: #1c1c1e; transition: border-color var(--t-fast, 160ms) ease-out, background var(--t-fast, 160ms) ease-out; }
+.tl-row:hover { border-color: rgba(240, 185, 11, 0.45); background: #212123; }
+.tl-row__main { flex: 1; min-inline-size: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto minmax(96px, auto); align-items: center; gap: 14px; padding: 16px 8px 16px 18px; color: inherit; text-decoration: none; }
+.tl-row__name { display: grid; gap: 4px; min-inline-size: 0; }
+.tl-row__sym { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+.tl-row__sym strong { font-size: 17px; letter-spacing: 0.01em; }
+.tl-row__full { color: var(--ink-muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-row__price { display: grid; gap: 4px; justify-items: end; text-align: end; }
+.tl-row__price strong { font-size: 17px; font-weight: 600; }
+.tl-row__chg { font-size: 14px; color: var(--ink-muted); }
+/* Owner: a rise is always green, a fall always red. */
+.tl-row__chg.mkb-pos { color: var(--buy); }
+.tl-row__chg.mkb-neg { color: var(--sell); }
+.tl-star { appearance: none; display: inline-grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-end: 8px; border: 0; border-radius: 999px; background: none; color: var(--ink-muted); cursor: pointer; }
+.tl-star:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+.tl-star.is-on { color: var(--brand); }
+.tl-star.is-on svg { fill: currentColor; }
+.tl-row__edit { display: flex; gap: 2px; margin-inline-end: 8px; }
+
+.tl-chart { display: block; inline-size: 132px; block-size: 40px; overflow: visible; }
+.tl-chart--none { inline-size: 132px; }
+.tl--editing .tl-row__main { grid-template-columns: 40px minmax(0, 1fr) minmax(96px, auto); }
+.tl-chart__line { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.tl-chart--up .tl-chart__line, .tl-chart--flat .tl-chart__line { stroke: var(--buy); }
+.tl-chart--down .tl-chart__line { stroke: var(--sell); }
+.tl-chart__open { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.55; }
+.tl-note { color: var(--ink-muted); }
+
+@media (max-width: 640px) {
+  .tl-row__main { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; padding: 14px 4px 14px 14px; }
+  .tl-chart, .tl-chart--none { display: none; }
+  .tl-tabs { gap: var(--space-4); }
+}
+[data-theme='light'] .tl-row { background: var(--surface-1, #fff); border-color: var(--line); }
+[data-theme='light'] .tl-row:hover { background: var(--surface-1, #fff); }
+@media (prefers-reduced-motion: reduce) { .tl-row { transition: none; } }

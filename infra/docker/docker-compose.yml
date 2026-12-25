@@ -1,0 +1,71 @@
+# LOCAL DEVELOPMENT ONLY. Passwords come from .env (create with: tsx scripts/dev-secrets.ts).
+# Ports bind to 127.0.0.1 so nothing is reachable from your network.
+name: helogen
+
+# Container logs are capped at 3 files of 10 MB each, so test runs can never fill the disk (owner, 2026-12-15).
+# "local" is Docker's compact, compressed log format (Docker Desktop's default); docker logs reads it as usual.
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    logging: *logging
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: helogen
+      POSTGRES_USER: helogen_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run tsx scripts/dev-secrets.ts first}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --data-checksums"
+    command: ["postgres", "-c", "password_encryption=scram-sha-256", "-c", "log_statement=ddl", "-c", "default_transaction_isolation=serializable"]
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helogen_app -d helogen"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+  redis:
+    image: redis:7-alpine
+    logging: *logging
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?Run tsx scripts/dev-secrets.ts first}", "--appendonly", "yes", "--protected-mode", "yes", "--rename-command", "FLUSHALL", "", "--rename-command", "CONFIG", ""]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    security_opt:
+      - no-new-privileges:true
+
+  # Real virus scanning of uploaded ID documents (clamd on 127.0.0.1:3310). Signatures update by themselves (freshclam);
+  # the first start downloads them and takes a few minutes. Set CLAMD_HOST=127.0.0.1 in .env to use it.
+  clamav:
+    image: clamav/clamav:1.4
+    logging: *logging
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - clamdb:/var/lib/clamav
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  pgdata:
+  redisdata:
+  clamdb:

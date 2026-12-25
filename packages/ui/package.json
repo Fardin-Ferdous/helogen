@@ -1,0 +1,31 @@
+{
+  "name": "@helogen/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/ui.css",
+    "./trader.css": "./src/styles/trader.css",
+    "./slate.css": "./src/styles/slate.css"
+  },
+  "scripts": {
+    "test": "tsx --test test/*.test.ts test/*.test.tsx",
+    "gallery": "tsx gallery/build.ts",
+    "audit": "tsx gallery/audit.ts"
+  },
+  "dependencies": {
+    "@helogen/design-tokens": "0.1.0",
+    "clsx": "2.1.1"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  }
+}
